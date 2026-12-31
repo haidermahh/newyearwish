@@ -1,0 +1,3532 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#1b1035" />
+  <title>Meri Jaan — Naya Saal 2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Kalam:wght@300;400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-top: #1b1035;
+      --bg-bottom: #3a1c56;
+      --gold: #ffc857;
+      --gold-soft: rgba(255, 200, 87, 0.25);
+      --rose: #ff7b9c;
+      --rose-soft: rgba(255, 123, 156, 0.25);
+      --cream: #fff4ec;
+      --cream-muted: rgba(255, 244, 236, 0.78);
+      --card-bg: rgba(29, 15, 56, 0.84);
+      --card-border: rgba(255, 200, 87, 0.34);
+      --font-heading: 'Great Vibes', Georgia, cursive;
+      --font-body: 'Kalam', 'Segoe UI', system-ui, sans-serif;
+      --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background: linear-gradient(165deg, var(--bg-top) 0%, #2a1547 48%, var(--bg-bottom) 100%);
+      color: var(--cream);
+      font-family: var(--font-body);
+      font-size: clamp(13px, 3.6vw, 16px);
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    img, canvas {
+      max-width: 100%;
+    }
+
+    /* Ambient Starfield */
+    .sky-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 20% 18%, rgba(255, 123, 156, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 82% 76%, rgba(255, 200, 87, 0.12) 0%, transparent 48%);
+    }
+
+    .star {
+      position: absolute;
+      border-radius: 50%;
+      background: var(--cream);
+      opacity: 0.35;
+      will-change: transform, opacity;
+      animation: twinkle var(--dur, 4s) ease-in-out var(--delay, 0s) infinite;
+    }
+
+    .star.gold {
+      background: var(--gold);
+    }
+
+    .star.rose {
+      background: var(--rose);
+    }
+
+    @keyframes twinkle {
+      0%, 100% {
+        opacity: 0.22;
+        transform: scale(0.85);
+      }
+      50% {
+        opacity: 0.95;
+        transform: scale(1.25);
+      }
+    }
+
+    /* Top Controls: Progress & Mute */
+    .top-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding:
+        max(8px, env(safe-area-inset-top))
+        max(12px, env(safe-area-inset-right))
+        6px
+        max(12px, env(safe-area-inset-left));
+      pointer-events: none;
+    }
+
+    .progress-dots {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 9px;
+      border-radius: 999px;
+      background: rgba(20, 10, 42, 0.56);
+      border: 1px solid rgba(255, 244, 236, 0.14);
+      pointer-events: auto;
+      transition: opacity 0.35s ease;
+    }
+
+    .progress-dots.locked {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: rgba(255, 244, 236, 0.28);
+      transition: transform 0.35s var(--ease-smooth), background-color 0.35s ease;
+      cursor: pointer;
+      border: none;
+      padding: 0;
+    }
+
+    .dot.active {
+      background: var(--gold);
+      transform: scale(1.35);
+    }
+
+    .dot.visited {
+      background: var(--rose);
+    }
+
+    .mute-btn {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 200, 87, 0.38);
+      background: rgba(24, 12, 48, 0.72);
+      color: var(--cream);
+      font-family: var(--font-body);
+      font-size: 0.82rem;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .mute-btn:active {
+      transform: scale(0.95);
+    }
+
+    .mute-btn svg {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+      color: var(--gold);
+      flex-shrink: 0;
+    }
+
+    /* Scene Stage */
+    .stage {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    .scene {
+      display: none;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding:
+        calc(max(8px, env(safe-area-inset-top)) + 48px)
+        max(14px, env(safe-area-inset-right))
+        max(12px, env(safe-area-inset-bottom))
+        max(14px, env(safe-area-inset-left));
+    }
+
+    .scene.active {
+      display: flex;
+      animation: sceneFadeIn 0.45s var(--ease-smooth);
+    }
+
+    @keyframes sceneFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .scene-inner {
+      width: 100%;
+      max-width: 420px;
+      min-width: 0;
+      margin: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: clamp(6px, 1.5dvh, 14px);
+      position: relative;
+    }
+
+    h1, h2, .script-title {
+      font-family: var(--font-heading);
+      font-weight: 400;
+      color: var(--gold);
+      line-height: 1.14;
+      text-shadow: 0 0 18px rgba(255, 200, 87, 0.35);
+    }
+
+    .scene-title {
+      font-size: clamp(1.85rem, min(7.8vw, 5.2dvh), 2.75rem);
+    }
+
+    .subtitle {
+      font-size: clamp(0.84rem, 3.2vw, 0.96rem);
+      color: var(--cream-muted);
+      line-height: 1.4;
+    }
+
+    /* Buttons */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 8px clamp(14px, 4.5vw, 24px);
+      border-radius: 999px;
+      border: 1px solid rgba(255, 200, 87, 0.65);
+      background: linear-gradient(135deg, rgba(255, 123, 156, 0.28), rgba(255, 200, 87, 0.24));
+      color: var(--cream);
+      font-family: var(--font-body);
+      font-size: clamp(0.88rem, 3.5vw, 1.02rem);
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.32), 0 0 16px rgba(255, 123, 156, 0.22);
+      transition: transform 0.22s var(--ease-smooth), background 0.25s ease;
+    }
+
+    .action-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .action-row .btn-primary,
+    .action-row .btn-ghost {
+      flex: 1;
+      min-width: 0;
+      padding-left: 10px;
+      padding-right: 10px;
+      font-size: clamp(0.82rem, 3.1vw, 0.96rem);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.96);
+    }
+
+    .btn-rose {
+      background: linear-gradient(135deg, #ff7b9c, #e95b82);
+      border-color: rgba(255, 244, 236, 0.45);
+      color: #1b1035;
+      box-shadow: 0 6px 22px rgba(255, 123, 156, 0.38);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #ffc857, #f5ab35);
+      border-color: rgba(255, 244, 236, 0.5);
+      color: #1b1035;
+      box-shadow: 0 6px 22px rgba(255, 200, 87, 0.35);
+    }
+
+    /* ==================== SCENE 1: SECRET LOCK ==================== */
+    .lock-card {
+      width: 100%;
+      background: var(--card-bg);
+      border: 1.5px solid var(--card-border);
+      border-radius: 22px;
+      padding: 24px 18px;
+      box-shadow: 0 18px 40px rgba(8, 3, 20, 0.55), 0 0 26px rgba(255, 123, 156, 0.16);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      position: relative;
+    }
+
+    .lock-card.shake {
+      animation: gentleShake 0.45s ease;
+    }
+
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    .lock-badge {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 123, 156, 0.32), rgba(255, 200, 87, 0.12));
+      border: 1.5px solid rgba(255, 200, 87, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.85rem;
+      box-shadow: 0 0 22px rgba(255, 123, 156, 0.28);
+    }
+
+    .lock-prompt {
+      font-size: 1.02rem;
+      color: var(--cream);
+      line-height: 1.5;
+    }
+
+    .date-inputs {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .date-field {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      flex: 1;
+      min-width: 0;
+      max-width: clamp(86px, 30vw, 116px);
+    }
+
+    .date-field label {
+      font-size: 0.85rem;
+      color: var(--rose);
+    }
+
+    .date-input {
+      width: 100%;
+      height: 52px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(255, 200, 87, 0.45);
+      background: rgba(18, 9, 38, 0.9);
+      color: var(--cream);
+      font-family: var(--font-body);
+      font-size: max(1.25rem, 20px);
+      font-weight: 700;
+      text-align: center;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .date-input::placeholder {
+      color: rgba(255, 244, 236, 0.35);
+      font-size: 1rem;
+    }
+
+    .date-input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(255, 200, 87, 0.22);
+    }
+
+    .date-sep {
+      font-size: 1.6rem;
+      color: var(--gold);
+      margin-top: 20px;
+    }
+
+    .lock-feedback {
+      min-height: 24px;
+      font-size: 0.94rem;
+      color: var(--rose);
+      font-weight: 700;
+    }
+
+    .lock-hint {
+      display: none;
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: rgba(255, 200, 87, 0.12);
+      border: 1px solid rgba(255, 200, 87, 0.45);
+      color: var(--gold);
+      font-size: 0.92rem;
+      line-height: 1.45;
+    }
+
+    .lock-hint.show {
+      display: block;
+    }
+
+    /* ==================== SCENE 2: ENVELOPE ==================== */
+    .envelope-wrap {
+      perspective: 900px;
+      margin: 8px 0 4px;
+      max-width: 100%;
+    }
+
+    .envelope-btn {
+      position: relative;
+      width: clamp(220px, 74vw, 282px);
+      aspect-ratio: 276 / 186;
+      height: auto;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      display: block;
+      transform-style: preserve-3d;
+      touch-action: manipulation;
+      transition: transform 0.35s var(--ease-smooth);
+    }
+
+    .envelope-btn:active {
+      transform: scale(0.97);
+    }
+
+    .env-back {
+      position: absolute;
+      inset: 0;
+      border-radius: 14px;
+      background: linear-gradient(160deg, #4b256f 0%, #2b1448 100%);
+      border: 1.5px solid rgba(255, 200, 87, 0.55);
+      box-shadow: 0 18px 40px rgba(8, 3, 20, 0.6), 0 0 26px rgba(255, 123, 156, 0.22);
+    }
+
+    .env-letter-peek {
+      position: absolute;
+      left: 6%;
+      right: 6%;
+      bottom: 8%;
+      height: 73%;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #fff4ec 0%, #ffe7d8 100%);
+      color: #2b1448;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+      transform: translateY(0);
+      opacity: 0;
+      transition: transform 0.65s var(--ease-smooth) 0.25s, opacity 0.35s ease 0.2s;
+      z-index: 2;
+    }
+
+    .env-letter-peek span {
+      font-family: var(--font-heading);
+      font-size: 1.7rem;
+      color: #b52b58;
+    }
+
+    .env-pocket {
+      position: absolute;
+      inset: 0;
+      border-radius: 14px;
+      overflow: hidden;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .env-pocket::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #3c1d5e 0%, #271141 100%);
+      clip-path: polygon(0 0, 50% 54%, 100% 0, 100% 100%, 0 100%);
+      border-top: 1px solid rgba(255, 200, 87, 0.25);
+    }
+
+    .env-pocket::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 55%;
+      background: linear-gradient(180deg, rgba(255, 200, 87, 0.08), rgba(255, 123, 156, 0.14));
+      clip-path: polygon(0 100%, 50% 12%, 100% 100%);
+    }
+
+    .env-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 58%;
+      transform-origin: top center;
+      transform: rotateX(0deg);
+      transition: transform 0.72s var(--ease-smooth);
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .env-flap-shape {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(180deg, #5c2d86 0%, #3d1c5f 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      border-top: 1.5px solid rgba(255, 200, 87, 0.65);
+      border-radius: 14px 14px 0 0;
+    }
+
+    .wax-seal {
+      position: absolute;
+      left: 50%;
+      top: 48%;
+      transform: translate(-50%, -50%) scale(1);
+      z-index: 5;
+      width: clamp(48px, 15vw, 58px);
+      height: clamp(48px, 15vw, 58px);
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #ff9ab2 0%, #e03e6b 55%, #9c1b42 100%);
+      border: 2px solid rgba(255, 200, 87, 0.6);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45), 0 0 18px rgba(255, 123, 156, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.45s var(--ease-smooth), opacity 0.35s ease;
+    }
+
+    .wax-seal svg {
+      width: 28px;
+      height: 28px;
+      fill: var(--cream);
+      filter: drop-shadow(0 1px 2px rgba(90, 10, 35, 0.5));
+    }
+
+    .envelope-btn.opened .env-flap {
+      transform: rotateX(175deg);
+      z-index: 1;
+    }
+
+    .envelope-btn.opened .wax-seal {
+      transform: translate(-50%, -50%) scale(0.35);
+      opacity: 0;
+    }
+
+    .envelope-btn.opened .env-letter-peek {
+      opacity: 1;
+      transform: translateY(-48px);
+    }
+
+    .env-caption {
+      font-family: var(--font-heading);
+      font-size: clamp(2rem, 8.5vw, 2.55rem);
+      color: var(--cream);
+      text-shadow: 0 0 18px rgba(255, 123, 156, 0.45);
+      margin-top: 4px;
+    }
+
+    .tap-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.92rem;
+      color: var(--gold);
+      opacity: 0.9;
+      animation: pulseSoft 2.2s ease-in-out infinite;
+    }
+
+    @keyframes pulseSoft {
+      0%, 100% { opacity: 0.62; transform: translateY(0); }
+      50% { opacity: 1; transform: translateY(-2px); }
+    }
+
+    /* ==================== SCENE 3: COUNTDOWN ==================== */
+    .countdown-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(5px, 2vw, 10px);
+      margin: 6px 0;
+    }
+
+    .time-box {
+      min-width: 0;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: clamp(8px, 2.8vw, 12px) 4px;
+      box-shadow: 0 10px 24px rgba(10, 4, 24, 0.4);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .time-num {
+      font-size: clamp(1.3rem, 6vw, 2.1rem);
+      font-weight: 700;
+      color: var(--gold);
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .time-label {
+      font-size: clamp(0.68rem, 2.6vw, 0.8rem);
+      color: var(--rose);
+      letter-spacing: 0.02em;
+    }
+
+    .midnight-banner {
+      display: none;
+      width: 100%;
+      padding: 18px 16px;
+      border-radius: 18px;
+      background: linear-gradient(145deg, rgba(255, 200, 87, 0.16), rgba(255, 123, 156, 0.18));
+      border: 1.5px solid var(--gold);
+      box-shadow: 0 0 28px rgba(255, 200, 87, 0.28);
+    }
+
+    .midnight-banner.show {
+      display: block;
+    }
+
+    .midnight-banner h3 {
+      font-family: var(--font-heading);
+      font-size: clamp(2.1rem, 8vw, 2.6rem);
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+
+    .midnight-banner p {
+      color: var(--cream);
+      font-size: 0.96rem;
+    }
+
+    .quote-chip {
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: rgba(255, 244, 236, 0.06);
+      border: 1px solid rgba(255, 123, 156, 0.26);
+      font-size: 0.95rem;
+      color: var(--cream-muted);
+      line-height: 1.5;
+    }
+
+    /* ==================== SCENE 4: LOVE LETTER ==================== */
+    .letter-card {
+      width: 100%;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: clamp(12px, 3dvh, 20px) clamp(14px, 4vw, 18px);
+      box-shadow: 0 16px 38px rgba(8, 3, 20, 0.5), 0 0 24px rgba(255, 123, 156, 0.14);
+      text-align: left;
+      position: relative;
+    }
+
+    .letter-salutation {
+      font-family: var(--font-heading);
+      font-size: clamp(1.5rem, 6.2vw, 1.85rem);
+      color: var(--rose);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .letter-body {
+      font-size: clamp(0.84rem, 3.2vw, 0.98rem);
+      line-height: 1.55;
+      color: var(--cream);
+      min-height: clamp(112px, 20dvh, 180px);
+      white-space: pre-line;
+    }
+
+    .caret {
+      display: inline-block;
+      width: 2px;
+      height: 1em;
+      background: var(--gold);
+      vertical-align: -2px;
+      margin-left: 2px;
+      animation: blinkCaret 0.8s steps(1) infinite;
+    }
+
+    .caret.done {
+      display: none;
+    }
+
+    @keyframes blinkCaret {
+      0%, 50% { opacity: 1; }
+      51%, 100% { opacity: 0; }
+    }
+
+    .letter-sign {
+      margin-top: 12px;
+      text-align: right;
+      font-family: var(--font-heading);
+      font-size: 1.65rem;
+      color: var(--gold);
+      opacity: 0;
+      transition: opacity 0.5s ease;
+    }
+
+    .letter-sign.show {
+      opacity: 1;
+    }
+
+    .letter-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .btn-ghost {
+      min-height: 44px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 244, 236, 0.25);
+      background: transparent;
+      color: var(--cream-muted);
+      font-family: var(--font-body);
+      font-size: 0.88rem;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    /* ==================== SCENE 5: 5 FLIP CARDS ==================== */
+    .cards-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(6px, 1.6dvh, 10px);
+    }
+
+    .flip-card {
+      display: block;
+      width: 100%;
+      perspective: 800px;
+      height: clamp(102px, 18.2dvh, 128px);
+      cursor: pointer;
+      background: transparent;
+      border: none;
+      padding: 0;
+      font-family: var(--font-body);
+      text-align: center;
+      touch-action: manipulation;
+    }
+
+    .flip-card.span-two {
+      grid-column: 1 / -1;
+      height: clamp(82px, 14dvh, 102px);
+    }
+
+    .flip-inner {
+      display: block;
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.6s var(--ease-smooth);
+      pointer-events: none;
+    }
+
+    .flip-card.flipped .flip-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 16px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .flip-front {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      box-shadow: 0 8px 20px rgba(8, 3, 20, 0.4);
+      transform: rotateY(0deg);
+    }
+
+    .flip-front .card-emoji {
+      font-size: 1.35rem;
+      line-height: 1;
+    }
+
+    .flip-front .card-word {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .flip-front .card-tap {
+      font-size: 0.72rem;
+      color: var(--rose);
+      opacity: 0.88;
+    }
+
+    .flip-back {
+      background: linear-gradient(145deg, rgba(64, 28, 95, 0.96), rgba(40, 18, 66, 0.96));
+      border: 1.5px solid var(--rose);
+      transform: rotateY(180deg);
+      box-shadow: 0 0 18px rgba(255, 123, 156, 0.25);
+    }
+
+    .flip-back p {
+      font-size: clamp(0.72rem, min(2.6vw, 1.6dvh), 0.84rem);
+      line-height: 1.28;
+      color: var(--cream);
+    }
+
+    /* ==================== SCENE 6: JAR OF HEARTS ==================== */
+    .jar-stage {
+      position: relative;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .jar-btn {
+      position: relative;
+      width: clamp(112px, min(36vw, 22dvh), 160px);
+      aspect-ratio: 158 / 186;
+      height: auto;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+      transition: transform 0.22s var(--ease-smooth);
+    }
+
+    .jar-btn:active {
+      transform: scale(0.95);
+    }
+
+    .jar-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      filter: drop-shadow(0 12px 24px rgba(8, 3, 20, 0.55));
+    }
+
+    .floating-heart {
+      position: absolute;
+      left: 50%;
+      top: 44%;
+      font-size: 1.4rem;
+      pointer-events: none;
+      will-change: transform, opacity;
+      animation: floatOut 1.15s var(--ease-smooth) forwards;
+    }
+
+    @keyframes floatOut {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, 10px) scale(0.5);
+      }
+      25% {
+        opacity: 1;
+        transform: translate(calc(-50% + var(--drift, 0px)), -26px) scale(1.15);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--drift, 0px) * 1.4), -96px) scale(0.9);
+      }
+    }
+
+    .promise-box {
+      width: 100%;
+      min-height: clamp(74px, 13dvh, 96px);
+      background: var(--card-bg);
+      border: 1px solid rgba(255, 123, 156, 0.48);
+      border-radius: 18px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      box-shadow: 0 10px 26px rgba(8, 3, 20, 0.42);
+    }
+
+    .promise-count {
+      font-size: 0.78rem;
+      color: var(--gold);
+      letter-spacing: 0.03em;
+    }
+
+    .promise-text {
+      font-size: 0.98rem;
+      line-height: 1.48;
+      color: var(--cream);
+    }
+
+    /* ==================== SCENE 7: AAJ KI RAAT KA SITARA ==================== */
+    .star-sky-box {
+      position: relative;
+      width: 100%;
+      height: clamp(166px, 29dvh, 228px);
+      border-radius: 20px;
+      background: radial-gradient(circle at 50% 35%, rgba(255, 200, 87, 0.1), rgba(14, 7, 32, 0.92));
+      border: 1.5px solid var(--card-border);
+      overflow: hidden;
+      box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.45), 0 12px 28px rgba(8, 3, 20, 0.45);
+    }
+
+    .constellation-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .constellation-path {
+      fill: rgba(255, 123, 156, 0.08);
+      stroke: var(--gold);
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 760;
+      stroke-dashoffset: 760;
+      opacity: 0;
+      transition: stroke-dashoffset 1.3s var(--ease-smooth) 0.35s, opacity 0.4s ease 0.25s;
+    }
+
+    .star-sky-box.heart-formed .constellation-path {
+      stroke-dashoffset: 0;
+      opacity: 0.92;
+    }
+
+    .star-node {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      border: none;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: translate(-50%, -50%);
+      cursor: pointer;
+      touch-action: manipulation;
+      padding: 0;
+      transition: left 0.85s var(--ease-smooth), top 0.85s var(--ease-smooth), transform 0.25s ease;
+    }
+
+    .star-node:active {
+      transform: translate(-50%, -50%) scale(0.9);
+    }
+
+    .star-orb {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      background: radial-gradient(circle, rgba(255, 200, 87, 0.36), rgba(255, 200, 87, 0.08) 70%, transparent);
+      box-shadow: 0 0 14px rgba(255, 200, 87, 0.45);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+    }
+
+    .star-node.found .star-orb {
+      background: radial-gradient(circle, rgba(255, 123, 156, 0.5), rgba(255, 200, 87, 0.2) 72%, transparent);
+      box-shadow: 0 0 18px rgba(255, 123, 156, 0.72);
+      transform: scale(1.12);
+    }
+
+    .star-reason-card {
+      width: 100%;
+      min-height: 76px;
+      background: var(--card-bg);
+      border: 1px solid rgba(255, 200, 87, 0.42);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+
+    .star-count {
+      font-size: 0.76rem;
+      color: var(--gold);
+    }
+
+    .star-reason-text {
+      font-size: 0.94rem;
+      line-height: 1.45;
+      color: var(--cream);
+    }
+
+    /* ==================== SCENE 8: GAME - 10 DIL PAKRO ==================== */
+    .game-hud {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: rgba(255, 123, 156, 0.16);
+      border: 1px solid rgba(255, 200, 87, 0.45);
+      color: var(--gold);
+      font-weight: 700;
+      font-size: 1rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .game-arena {
+      position: relative;
+      width: 100%;
+      height: clamp(200px, 37dvh, 295px);
+      border-radius: 20px;
+      background: radial-gradient(circle at 50% 25%, rgba(255, 123, 156, 0.12), rgba(20, 10, 42, 0.85));
+      border: 1.5px solid var(--card-border);
+      overflow: hidden;
+      box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.35), 0 12px 28px rgba(8, 3, 20, 0.45);
+      touch-action: manipulation;
+    }
+
+    .falling-heart {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 50px;
+      height: 50px;
+      border: none;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      cursor: pointer;
+      touch-action: manipulation;
+      will-change: transform;
+      padding: 0;
+      filter: drop-shadow(0 0 10px rgba(255, 123, 156, 0.55));
+    }
+
+    .catch-pop {
+      position: absolute;
+      pointer-events: none;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--gold);
+      will-change: transform, opacity;
+      animation: popUp 0.65s ease-out forwards;
+    }
+
+    @keyframes popUp {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.9); }
+      100% { opacity: 0; transform: translate(-50%, -28px) scale(1.2); }
+    }
+
+    .game-win-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(24, 12, 48, 0.94);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      gap: 14px;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.45s ease, visibility 0s linear 0.45s;
+      z-index: 4;
+    }
+
+    .game-win-overlay.show {
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.45s ease, visibility 0s linear 0s;
+    }
+
+    .game-win-text {
+      font-size: 1.05rem;
+      line-height: 1.55;
+      color: var(--cream);
+    }
+
+    /* ==================== SCENE 9: OPEN WHEN LETTERS ==================== */
+    .openwhen-list {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .mini-env-btn {
+      position: relative;
+      width: 100%;
+      min-height: 76px;
+      padding: 14px 16px;
+      border-radius: 18px;
+      border: 1.5px solid var(--card-border);
+      background: var(--card-bg);
+      color: var(--cream);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      touch-action: manipulation;
+      text-align: left;
+      overflow: hidden;
+      box-shadow: 0 10px 24px rgba(8, 3, 20, 0.42);
+      transition: transform 0.22s var(--ease-smooth), border-color 0.25s ease;
+    }
+
+    .mini-env-btn:active {
+      transform: scale(0.97);
+    }
+
+    .mini-env-btn.opened {
+      border-color: var(--rose);
+      background: linear-gradient(135deg, rgba(64, 28, 95, 0.88), rgba(40, 18, 66, 0.92));
+    }
+
+    .mini-env-icon {
+      width: 46px;
+      height: 36px;
+      border-radius: 8px;
+      background: linear-gradient(160deg, #5a2c82, #381858);
+      border: 1px solid rgba(255, 200, 87, 0.55);
+      position: relative;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 240px;
+    }
+
+    .mini-env-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 20px;
+      background: linear-gradient(180deg, #7439a3, #4c2270);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transition: transform 0.45s var(--ease-smooth);
+    }
+
+    .mini-env-btn.opened .mini-env-flap {
+      transform: rotateX(165deg);
+    }
+
+    .mini-env-heart {
+      font-size: 0.88rem;
+      z-index: 2;
+      margin-top: 6px;
+    }
+
+    .mini-env-meta {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .mini-env-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .mini-env-sub {
+      font-size: 0.78rem;
+      color: var(--rose);
+    }
+
+    .mini-env-arrow {
+      color: var(--gold);
+      font-size: 1.1rem;
+    }
+
+    /* Open-when letter modal */
+    .letter-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(14, 7, 30, 0.82);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding:
+        max(16px, env(safe-area-inset-top))
+        max(14px, env(safe-area-inset-right))
+        max(16px, env(safe-area-inset-bottom))
+        max(14px, env(safe-area-inset-left));
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.35s ease, visibility 0s linear 0.35s;
+    }
+
+    .letter-modal.show {
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.35s ease, visibility 0s linear 0s;
+    }
+
+    .letter-modal-card {
+      width: 100%;
+      max-width: min(380px, 100%);
+      max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+      overflow: hidden;
+      background: linear-gradient(165deg, #2d164e 0%, #1d0e36 100%);
+      border: 1.5px solid rgba(255, 200, 87, 0.55);
+      border-radius: 22px;
+      padding: clamp(12px, 2.5dvh, 20px) clamp(12px, 3.8vw, 18px);
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.65), 0 0 28px rgba(255, 123, 156, 0.24);
+      text-align: left;
+      transform: translateY(18px) scale(0.95);
+      transition: transform 0.38s var(--ease-smooth);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(6px, 1.4dvh, 11px);
+    }
+
+    .letter-modal.show .letter-modal-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .letter-modal-title {
+      font-family: var(--font-heading);
+      font-size: clamp(1.55rem, 6.2vw, 1.9rem);
+      color: var(--gold);
+      text-align: center;
+    }
+
+    .letter-modal-body {
+      font-size: clamp(0.82rem, min(3.1vw, 2.15dvh), 0.95rem);
+      line-height: 1.48;
+      color: var(--cream);
+    }
+
+    .modal-reactions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 4px;
+    }
+
+    .reaction-btn {
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 123, 156, 0.55);
+      background: rgba(255, 123, 156, 0.14);
+      color: var(--cream);
+      font-family: var(--font-body);
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.18s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .reaction-btn:active {
+      transform: scale(0.95);
+    }
+
+    .reaction-btn.selected {
+      background: linear-gradient(135deg, #ff7b9c, #e95b82);
+      color: #1b1035;
+      border-color: rgba(255, 244, 236, 0.6);
+    }
+
+    .reaction-btn:disabled {
+      opacity: 0.72;
+      cursor: not-allowed;
+    }
+
+    .reaction-status {
+      min-height: 18px;
+      font-size: 0.82rem;
+      text-align: center;
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .reaction-status.error {
+      color: var(--rose);
+    }
+
+    /* ==================== SCENE 10: HAMARI LIST ==================== */
+    .dreams-list {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(4px, 1dvh, 8px);
+    }
+
+    .custom-dream-input {
+      width: 100%;
+      height: 44px;
+      padding: 8px 12px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(255, 200, 87, 0.42);
+      background: rgba(18, 9, 38, 0.86);
+      color: var(--cream);
+      font-family: var(--font-body);
+      font-size: max(1rem, 16px);
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .custom-dream-input::placeholder {
+      color: rgba(255, 244, 236, 0.48);
+    }
+
+    .custom-dream-input:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(255, 200, 87, 0.18);
+    }
+
+    .dream-item {
+      width: 100%;
+      min-height: 44px;
+      padding: clamp(5px, 1dvh, 9px) 12px;
+      border-radius: 14px;
+      background: var(--card-bg);
+      border: 1.5px solid var(--card-border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      touch-action: manipulation;
+      text-align: left;
+      transition: border-color 0.25s ease, background 0.25s ease, transform 0.18s ease;
+    }
+
+    .dream-item:active {
+      transform: scale(0.98);
+    }
+
+    .dream-item.checked {
+      border-color: var(--rose);
+      background: linear-gradient(135deg, rgba(255, 123, 156, 0.16), rgba(255, 200, 87, 0.12));
+    }
+
+    .dream-box {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      border: 1.5px solid rgba(255, 200, 87, 0.65);
+      background: rgba(18, 9, 38, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 0.9rem;
+      transition: transform 0.28s var(--ease-smooth), background 0.25s ease, border-color 0.25s ease;
+    }
+
+    .dream-item.checked .dream-box {
+      background: rgba(255, 123, 156, 0.28);
+      border-color: var(--rose);
+      transform: scale(1.08);
+    }
+
+    .dream-box span {
+      opacity: 0;
+      transform: scale(0.4);
+      transition: opacity 0.22s ease, transform 0.28s var(--ease-smooth);
+    }
+
+    .dream-item.checked .dream-box span {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .dream-label {
+      font-size: clamp(0.86rem, 3.2vw, 0.96rem);
+      color: var(--cream);
+      line-height: 1.25;
+    }
+
+    .list-footer-line {
+      font-family: var(--font-heading);
+      font-size: clamp(1.38rem, min(5.8vw, 3.4dvh), 1.8rem);
+      color: var(--rose);
+      text-shadow: 0 0 16px rgba(255, 123, 156, 0.38);
+      line-height: 1.1;
+    }
+
+    /* ==================== SCENE 11: MOOD & REPLY ==================== */
+    .mood-box,
+    .reply-box {
+      width: 100%;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: clamp(9px, 1.8dvh, 14px) clamp(10px, 3vw, 14px);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(6px, 1.2dvh, 9px);
+      box-shadow: 0 10px 26px rgba(8, 3, 20, 0.4);
+    }
+
+    .mood-question {
+      font-size: clamp(0.84rem, 3.2vw, 0.95rem);
+      color: var(--cream);
+      font-weight: 700;
+    }
+
+    .mood-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .mood-btn {
+      min-height: 44px;
+      padding: 6px 6px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 200, 87, 0.4);
+      background: rgba(255, 244, 236, 0.06);
+      color: var(--cream);
+      font-family: var(--font-body);
+      font-size: clamp(0.76rem, 3vw, 0.86rem);
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.16s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .mood-btn:active {
+      transform: scale(0.96);
+    }
+
+    .mood-btn.selected {
+      background: linear-gradient(135deg, rgba(255, 123, 156, 0.32), rgba(255, 200, 87, 0.26));
+      border-color: var(--gold);
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .mood-btn:disabled {
+      opacity: 0.72;
+      cursor: not-allowed;
+    }
+
+    .reply-textarea {
+      width: 100%;
+      min-height: clamp(54px, 10dvh, 84px);
+      resize: none;
+      padding: 8px 12px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(255, 200, 87, 0.42);
+      background: rgba(18, 9, 38, 0.9);
+      color: var(--cream);
+      font-family: var(--font-body);
+      font-size: max(1rem, 16px);
+      line-height: 1.4;
+      outline: none;
+      user-select: text;
+    }
+
+    .reply-textarea::placeholder {
+      color: rgba(255, 244, 236, 0.48);
+    }
+
+    .reply-textarea:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(255, 200, 87, 0.18);
+    }
+
+    .inline-status {
+      min-height: 18px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .inline-status.error {
+      color: var(--rose);
+    }
+
+    /* ==================== SCENE 12: QUESTION ==================== */
+    .ring-glow {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 123, 156, 0.3) 0%, rgba(255, 200, 87, 0.08) 60%, transparent 72%);
+      border: 1.5px solid rgba(255, 200, 87, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      box-shadow: 0 0 28px rgba(255, 123, 156, 0.32);
+    }
+
+    .choice-row {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    .choice-btn {
+      width: 100%;
+      min-height: 52px;
+      font-size: 1.08rem;
+      touch-action: manipulation;
+    }
+
+    .choice-btn:disabled {
+      opacity: 0.62;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .choice-hint {
+      font-size: 0.86rem;
+      color: var(--cream-muted);
+      margin-top: 2px;
+    }
+
+    .choice-status {
+      min-height: 22px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .choice-status.success {
+      color: var(--gold);
+      text-shadow: 0 0 12px rgba(255, 200, 87, 0.45);
+    }
+
+    .choice-status.error {
+      color: var(--rose);
+    }
+
+    .choice-burst-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: visible;
+      z-index: 6;
+    }
+
+    .burst-heart {
+      position: absolute;
+      left: 50%;
+      top: 48%;
+      font-size: 1.3rem;
+      will-change: transform, opacity;
+      animation: choiceBurst 1.05s var(--ease-smooth) forwards;
+    }
+
+    @keyframes choiceBurst {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.4);
+      }
+      22% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--bx, 0px)), calc(-50% + var(--by, -80px))) scale(1.15);
+      }
+    }
+
+    /* ==================== SCENE 13: FINALE ==================== */
+    #fireworks-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+
+    #fireworks-canvas.active {
+      opacity: 1;
+    }
+
+    .finale-card {
+      background: rgba(25, 12, 48, 0.72);
+      border: 1.5px solid rgba(255, 200, 87, 0.45);
+      border-radius: 22px;
+      padding: 24px 18px;
+      box-shadow: 0 18px 42px rgba(6, 2, 16, 0.6), 0 0 32px rgba(255, 123, 156, 0.24);
+    }
+
+    .finale-heading {
+      font-size: clamp(2.2rem, 9.2vw, 3rem);
+      color: var(--gold);
+      line-height: 1.22;
+      margin-bottom: 10px;
+    }
+
+    .finale-sub {
+      font-size: 1rem;
+      color: var(--cream);
+      line-height: 1.6;
+      margin-bottom: 14px;
+    }
+
+    .finale-heart-badge {
+      display: inline-block;
+      font-size: 1.65rem;
+      margin-bottom: 6px;
+    }
+
+    /* ==================== SCENE 14: BIRTHDAY TEASER ==================== */
+    .teaser-card {
+      width: 100%;
+      background: rgba(25, 12, 48, 0.78);
+      border: 1px solid rgba(255, 200, 87, 0.35);
+      border-radius: 22px;
+      padding: 28px 20px;
+      box-shadow: 0 18px 40px rgba(6, 2, 16, 0.55);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .teaser-cake {
+      font-size: 2.2rem;
+    }
+
+    .teaser-line {
+      font-family: var(--font-heading);
+      font-size: clamp(2rem, 8.2vw, 2.55rem);
+      color: var(--gold);
+      line-height: 1.28;
+      text-shadow: 0 0 18px rgba(255, 200, 87, 0.32);
+    }
+
+    .teaser-sub {
+      font-size: 0.94rem;
+      color: var(--cream-muted);
+      line-height: 1.5;
+    }
+    /* ==================== REDUCED MOTION ==================== */
+    @media (prefers-reduced-motion: reduce) {
+      .star,
+      .tap-hint,
+      .caret,
+      .lock-card.shake,
+      .scene.active {
+        animation: none !important;
+      }
+
+      .scene,
+      .env-flap,
+      .wax-seal,
+      .env-letter-peek,
+      .flip-inner,
+      .mini-env-flap,
+      .letter-modal,
+      .letter-modal-card,
+      .btn-primary,
+      .mute-btn,
+      .jar-btn,
+      .dot,
+      .dream-box,
+      .dream-box span,
+      .star-node,
+      .constellation-path {
+        transition-duration: 0.08s !important;
+      }
+
+      .scene {
+        transform: none !important;
+      }
+
+      .flip-card.flipped .flip-inner {
+        transform: none;
+      }
+
+      .flip-card.flipped .flip-front {
+        display: none;
+      }
+
+      .flip-card.flipped .flip-back {
+        transform: none;
+      }
+
+      .floating-heart,
+      .burst-heart,
+      .catch-pop {
+        animation: none !important;
+        display: none;
+      }
+    }
+
+    /* Small phone height tuning (e.g., 320x568 & 360x640) */
+    @media (max-height: 670px) {
+      .scene {
+        padding-top: calc(max(6px, env(safe-area-inset-top)) + 44px);
+        padding-bottom: max(8px, env(safe-area-inset-bottom));
+      }
+      .scene-inner {
+        gap: 6px;
+      }
+      .subtitle {
+        font-size: 0.8rem;
+        line-height: 1.3;
+      }
+      .dream-item {
+        min-height: 44px;
+        padding: 4px 10px;
+      }
+      .custom-dream-input {
+        height: 44px;
+        padding: 6px 10px;
+      }
+      .mood-box,
+      .reply-box {
+        padding: 8px 10px;
+        gap: 5px;
+      }
+      .inline-status:empty {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="sky-bg" id="sky-bg" aria-hidden="true"></div>
+  <canvas id="fireworks-canvas" aria-hidden="true"></canvas>
+
+  <header class="top-bar">
+    <nav class="progress-dots locked" id="progress-dots" aria-label="Safhaat"></nav>
+    <button class="mute-btn" id="mute-btn" type="button" aria-label="Awaaz band ya chalu karo" aria-pressed="false">
+      <svg id="icon-sound-on" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M11 5L6 9H2v6h4l5 4V5zm4.5 7c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+      </svg>
+      <svg id="icon-sound-off" viewBox="0 0 24 24" aria-hidden="true" style="display:none">
+        <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 4v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>
+      </svg>
+      <span id="mute-label">Sangeet</span>
+    </button>
+  </header>
+
+  <main class="stage" id="stage">
+    <!-- SCENE 1: SECRET LOCK -->
+    <section class="scene active" id="scene-1" aria-label="Raaz ka taala">
+      <div class="scene-inner">
+        <form class="lock-card" id="lock-form" novalidate>
+          <div class="choice-burst-layer" id="lock-burst-layer" aria-hidden="true"></div>
+          <div class="lock-badge" aria-hidden="true">🔐</div>
+          <h1 class="scene-title">Sirf Hamara Raaz</h1>
+          <p class="lock-prompt">Ye sirf meri jaan ke liye hai. Hamari khaas date daalo.</p>
+
+          <div class="date-inputs">
+            <div class="date-field">
+              <label for="lock-day">Din</label>
+              <input class="date-input" id="lock-day" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="DD" autocomplete="off" aria-label="Din" />
+            </div>
+            <span class="date-sep" aria-hidden="true">-</span>
+            <div class="date-field">
+              <label for="lock-month">Mahina</label>
+              <input class="date-input" id="lock-month" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="MM" autocomplete="off" aria-label="Mahina" />
+            </div>
+          </div>
+
+          <button class="btn-primary btn-gold" id="unlock-btn" type="submit">Kholo 🔓</button>
+
+          <p class="lock-feedback" id="lock-feedback" aria-live="polite"></p>
+          <p class="lock-hint" id="lock-hint">Jis din meri jaan is duniya mein aayi thi 🎂</p>
+        </form>
+      </div>
+    </section>
+
+    <!-- SCENE 2: SEALED ENVELOPE -->
+    <section class="scene" id="scene-2" aria-label="Lifafa">
+      <div class="scene-inner">
+        <div class="envelope-wrap">
+          <button class="envelope-btn" id="envelope-btn" type="button" aria-label="Lifafa kholo: Meri jaan, sirf tumhare liye">
+            <span class="env-back"></span>
+            <span class="env-letter-peek">
+              <span>2027 ✨</span>
+            </span>
+            <span class="env-pocket"></span>
+            <span class="env-flap"><span class="env-flap-shape"></span></span>
+            <span class="wax-seal" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+              </svg>
+            </span>
+          </button>
+        </div>
+
+        <h2 class="env-caption">Meri jaan, sirf tumhare liye</h2>
+        <p class="tap-hint" id="env-hint">✨ Lifafa kholne ke liye dil par tap karo</p>
+      </div>
+    </section>
+
+    <!-- SCENE 3: LIVE COUNTDOWN -->
+    <section class="scene" id="scene-3" aria-label="Naya Saal Countdown">
+      <div class="scene-inner">
+        <h2 class="scene-title">Naya Saal 2027</h2>
+        <p class="subtitle" id="countdown-sub">Har guzarta pal mujhe tumhare aur qareeb la raha hai</p>
+
+        <div class="countdown-grid" id="countdown-grid" aria-live="polite">
+          <div class="time-box">
+            <span class="time-num" id="cd-days">00</span>
+            <span class="time-label">Din</span>
+          </div>
+          <div class="time-box">
+            <span class="time-num" id="cd-hours">00</span>
+            <span class="time-label">Ghante</span>
+          </div>
+          <div class="time-box">
+            <span class="time-num" id="cd-mins">00</span>
+            <span class="time-label">Minute</span>
+          </div>
+          <div class="time-box">
+            <span class="time-num" id="cd-secs">00</span>
+            <span class="time-label">Second</span>
+          </div>
+        </div>
+
+        <div class="midnight-banner" id="midnight-banner" aria-live="polite">
+          <h3>Naya saal aa gaya</h3>
+          <p>2027 ki pehli roshni aur mera pehla khayal sirf tum ho ❤️</p>
+        </div>
+
+        <p class="quote-chip">Chahe ghadi kuch bhi dikhaye, mera dil tumhare intezar mein hamesha aage badhne ko tayyar hai.</p>
+
+        <button class="btn-primary btn-gold" data-next="4" type="button">Aage chalo ➜</button>
+      </div>
+    </section>
+
+    <!-- SCENE 4: LOVE LETTER -->
+    <section class="scene" id="scene-4" aria-label="Mohabbat ka khat">
+      <div class="scene-inner">
+        <h2 class="scene-title">Dil Ki Baat</h2>
+
+        <article class="letter-card" id="letter-card">
+          <span class="letter-salutation">Meri pyari jaan,</span>
+          <div class="letter-body" id="letter-body" aria-live="polite"><span id="letter-typed"></span><span class="caret" id="letter-caret"></span></div>
+          <div class="letter-sign" id="letter-sign">Sirf tumhara ❤️</div>
+        </article>
+
+        <div class="letter-actions">
+          <button class="btn-ghost" id="skip-type-btn" type="button">Pura khat dikhao</button>
+          <button class="btn-primary btn-gold" data-next="5" type="button">Aage chalo ➜</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 5: 5 THINGS I LOVE -->
+    <section class="scene" id="scene-5" aria-label="5 cheezein jo mujhe pasand hain">
+      <div class="scene-inner">
+        <h2 class="scene-title">5 cheezein jo mujhe pasand hain</h2>
+        <p class="subtitle">Har card par tap karke apna raaz dekho</p>
+
+        <div class="cards-grid" id="cards-grid">
+          <div class="flip-card" role="button" tabindex="0" aria-pressed="false">
+            <span class="flip-inner">
+              <span class="flip-face flip-front">
+                <span class="card-emoji">😊</span>
+                <span class="card-word">Hansi</span>
+                <span class="card-tap">Tap karo</span>
+              </span>
+              <span class="flip-face flip-back">
+                <p>Tumhari hansi mere har udaas din ko roshan kar deti hai.</p>
+              </span>
+            </span>
+          </div>
+
+          <div class="flip-card" role="button" tabindex="0" aria-pressed="false">
+            <span class="flip-inner">
+              <span class="flip-face flip-front">
+                <span class="card-emoji">💬</span>
+                <span class="card-word">Baatein</span>
+                <span class="card-tap">Tap karo</span>
+              </span>
+              <span class="flip-face flip-back">
+                <p>Tumhari chhoti chhoti baatein sunna mera sabse pasandeeda waqt hai.</p>
+              </span>
+            </span>
+          </div>
+
+          <div class="flip-card" role="button" tabindex="0" aria-pressed="false">
+            <span class="flip-inner">
+              <span class="flip-face flip-front">
+                <span class="card-emoji">😤</span>
+                <span class="card-word">Gussa</span>
+                <span class="card-tap">Tap karo</span>
+              </span>
+              <span class="flip-face flip-back">
+                <p>Tumhara meetha sa gussa bhi itna pyara lagta hai ke bas manane ka dil karta hai.</p>
+              </span>
+            </span>
+          </div>
+
+          <div class="flip-card" role="button" tabindex="0" aria-pressed="false">
+            <span class="flip-inner">
+              <span class="flip-face flip-front">
+                <span class="card-emoji">🤍</span>
+                <span class="card-word">Care</span>
+                <span class="card-tap">Tap karo</span>
+              </span>
+              <span class="flip-face flip-back">
+                <p>Tumhari fikar aur khayal rakhna mujhe mehsoos karata hai ke main kitna khushnaseeb hoon.</p>
+              </span>
+            </span>
+          </div>
+
+          <div class="flip-card span-two" role="button" tabindex="0" aria-pressed="false">
+            <span class="flip-inner">
+              <span class="flip-face flip-front">
+                <span class="card-emoji">✨</span>
+                <span class="card-word">Aankhein</span>
+                <span class="card-tap">Tap karo</span>
+              </span>
+              <span class="flip-face flip-back">
+                <p>Tumhari aankhon mein mujhe apni poori duniya aur apna aane wala kal nazar aata hai.</p>
+              </span>
+            </span>
+          </div>
+        </div>
+
+        <button class="btn-primary btn-gold" data-next="6" type="button">Aage chalo ➜</button>
+      </div>
+    </section>
+
+    <!-- SCENE 6: JAR OF HEARTS -->
+    <section class="scene" id="scene-6" aria-label="Waadon ka jar">
+      <div class="scene-inner">
+        <h2 class="scene-title">Waadon Ka Jar</h2>
+        <p class="subtitle">Jar par tap karo — har dil mein ek naya waada hai</p>
+
+        <div class="jar-stage" id="jar-stage">
+          <button class="jar-btn" id="jar-btn" type="button" aria-label="Dil nikalne ke liye jar par tap karo">
+            <svg class="jar-svg" viewBox="0 0 160 190" aria-hidden="true">
+              <defs>
+                <linearGradient id="glassGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#fff4ec" stop-opacity="0.28" />
+                  <stop offset="50%" stop-color="#ff7b9c" stop-opacity="0.12" />
+                  <stop offset="100%" stop-color="#ffc857" stop-opacity="0.22" />
+                </linearGradient>
+                <linearGradient id="lidGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#d4952a" />
+                  <stop offset="50%" stop-color="#ffc857" />
+                  <stop offset="100%" stop-color="#d4952a" />
+                </linearGradient>
+              </defs>
+              <rect x="44" y="10" width="72" height="16" rx="6" fill="url(#lidGrad)" />
+              <rect x="50" y="25" width="60" height="8" rx="3" fill="#b77b1e" />
+              <path d="M46 33 L114 33 C128 38 138 54 138 74 L138 156 C138 172 126 182 110 182 L50 182 C34 182 22 172 22 156 L22 74 C22 54 32 38 46 33 Z"
+                    fill="url(#glassGrad)" stroke="#ffc857" stroke-opacity="0.65" stroke-width="2.5" />
+              <path d="M36 66 C34 90 34 130 37 154" stroke="#fff4ec" stroke-opacity="0.4" stroke-width="4" stroke-linecap="round" fill="none" />
+              <path d="M55 154 C48 147 41 141 41 134 C41 129 45 126 49 126 C52 126 54 128 55 130 C56 128 58 126 61 126 C65 126 69 129 69 134 C69 141 62 147 55 154 Z" fill="#ff7b9c" />
+              <path d="M84 162 C76 154 68 148 68 140 C68 135 72 131 77 131 C80 131 83 133 84 135 C85 133 88 131 91 131 C96 131 100 135 100 140 C100 148 92 154 84 162 Z" fill="#ffc857" />
+              <path d="M108 150 C102 144 96 139 96 133 C96 129 99 126 103 126 C105 126 107 127 108 129 C109 127 111 126 113 126 C117 126 120 129 120 133 C120 139 114 144 108 150 Z" fill="#ff9bb5" />
+              <path d="M68 124 C62 118 56 113 56 107 C56 103 59 100 63 100 C65 100 67 101 68 103 C69 101 71 100 73 100 C77 100 80 103 80 107 C80 113 74 118 68 124 Z" fill="#ffb3c6" />
+              <path d="M98 119 C92 113 86 108 86 102 C86 98 89 95 93 95 C95 95 97 96 98 98 C99 96 101 95 103 95 C107 95 110 98 110 102 C110 108 104 113 98 119 Z" fill="#ff7b9c" />
+              <path d="M80 96 C75 91 70 87 70 82 C70 79 73 76 76 76 C78 76 79 77 80 79 C81 77 82 76 84 76 C87 76 90 79 90 82 C90 87 85 91 80 96 Z" fill="#ffd97d" />
+            </svg>
+          </button>
+
+          <div class="promise-box" aria-live="polite">
+            <span class="promise-count" id="promise-count">Tap karke pehla waada kholo</span>
+            <p class="promise-text" id="promise-text">Is jar mein tumhare liye mere dil ke sache waade band hain 💖</p>
+          </div>
+        </div>
+
+        <button class="btn-primary btn-gold" data-next="7" type="button">Aage chalo ➜</button>
+      </div>
+    </section>
+
+    <!-- SCENE 7: AAJ KI RAAT KA SITARA -->
+    <section class="scene" id="scene-7" aria-label="Aaj ki raat ka sitara">
+      <div class="scene-inner">
+        <h2 class="scene-title">Aaj ki raat ka sitara</h2>
+        <p class="subtitle">Chamakhte hue har sitare par tap karke meri mohabbat ki wajah dekho</p>
+
+        <div class="star-sky-box" id="star-sky-box">
+          <svg class="constellation-svg" viewBox="0 0 320 220" preserveAspectRatio="none" aria-hidden="true">
+            <path class="constellation-path" d="M 160 90 L 211 57 L 243 118 L 190 168 L 160 195 L 130 168 L 77 118 L 109 57 Z" />
+          </svg>
+        </div>
+
+        <div class="star-reason-card" aria-live="polite">
+          <span class="star-count" id="star-count">0 / 8 sitare</span>
+          <p class="star-reason-text" id="star-reason-text">Kisi bhi sitare par tap karo ✨</p>
+        </div>
+
+        <button class="btn-primary btn-gold" data-next="8" type="button">Aage chalo ➜</button>
+      </div>
+    </section>
+
+    <!-- SCENE 8: GAME - 10 DIL PAKRO -->
+    <section class="scene" id="scene-8" aria-label="10 dil pakro khel">
+      <div class="scene-inner">
+        <h2 class="scene-title">10 dil pakro</h2>
+        <p class="subtitle">Girte hue dilon par tap karo — koi jaldi nahi hai</p>
+
+        <div class="game-hud" aria-live="polite">
+          <span>💖</span>
+          <span id="game-score">0 / 10</span>
+        </div>
+
+        <div class="game-arena" id="game-arena">
+          <div class="game-win-overlay" id="game-win-overlay" aria-live="polite">
+            <span style="font-size: 2rem;" aria-hidden="true">💘</span>
+            <p class="game-win-text">Tum ne 10 dil pakre, lekin mera dil to pehle din se tumhare paas hai ❤️</p>
+            <button class="btn-primary btn-gold" data-next="9" type="button">Aage chalo ➜</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 9: OPEN WHEN LETTERS -->
+    <section class="scene" id="scene-9" aria-label="Open when khutoot">
+      <div class="scene-inner">
+        <h2 class="scene-title">Jab Dil Chahe Kholna</h2>
+        <p class="subtitle">Har lifafe mein tumhare liye ek khaas paigham hai</p>
+
+        <div class="openwhen-list">
+          <button class="mini-env-btn" type="button" data-openwhen="udaas">
+            <span class="mini-env-icon" aria-hidden="true">
+              <span class="mini-env-flap"></span>
+              <span class="mini-env-heart">💌</span>
+            </span>
+            <span class="mini-env-meta">
+              <span class="mini-env-title">Jab udaas ho</span>
+              <span class="mini-env-sub">Kholne ke liye tap karo</span>
+            </span>
+            <span class="mini-env-arrow" aria-hidden="true">➜</span>
+          </button>
+
+          <button class="mini-env-btn" type="button" data-openwhen="yaad">
+            <span class="mini-env-icon" aria-hidden="true">
+              <span class="mini-env-flap"></span>
+              <span class="mini-env-heart">💖</span>
+            </span>
+            <span class="mini-env-meta">
+              <span class="mini-env-title">Jab meri yaad aaye</span>
+              <span class="mini-env-sub">Kholne ke liye tap karo</span>
+            </span>
+            <span class="mini-env-arrow" aria-hidden="true">➜</span>
+          </button>
+
+          <button class="mini-env-btn" type="button" data-openwhen="gussa">
+            <span class="mini-env-icon" aria-hidden="true">
+              <span class="mini-env-flap"></span>
+              <span class="mini-env-heart">💛</span>
+            </span>
+            <span class="mini-env-meta">
+              <span class="mini-env-title">Jab mujh pe gussa ho</span>
+              <span class="mini-env-sub">Kholne ke liye tap karo</span>
+            </span>
+            <span class="mini-env-arrow" aria-hidden="true">➜</span>
+          </button>
+        </div>
+
+        <button class="btn-primary btn-gold" data-next="10" type="button">Aage chalo ➜</button>
+      </div>
+    </section>
+
+    <!-- SCENE 10: HAMARI LIST -->
+    <section class="scene" id="scene-10" aria-label="Hamari list">
+      <div class="scene-inner">
+        <h2 class="scene-title">Hamari list</h2>
+        <p class="subtitle">Hamare aane wale khwabon par tap karke dil bharo</p>
+
+        <div class="dreams-list" id="dreams-list">
+          <div class="dream-item" role="checkbox" aria-checked="false" tabindex="0">
+            <span class="dream-box" aria-hidden="true"><span>❤️</span></span>
+            <span class="dream-label">Apna pyara sa ghar</span>
+          </div>
+          <div class="dream-item" role="checkbox" aria-checked="false" tabindex="0">
+            <span class="dream-box" aria-hidden="true"><span>❤️</span></span>
+            <span class="dream-label">Saath safar</span>
+          </div>
+          <div class="dream-item" role="checkbox" aria-checked="false" tabindex="0">
+            <span class="dream-box" aria-hidden="true"><span>❤️</span></span>
+            <span class="dream-label">Nikah</span>
+          </div>
+          <div class="dream-item" role="checkbox" aria-checked="false" tabindex="0">
+            <span class="dream-box" aria-hidden="true"><span>❤️</span></span>
+            <span class="dream-label">Roz subah ki chai</span>
+          </div>
+          <div class="dream-item" role="checkbox" aria-checked="false" tabindex="0">
+            <span class="dream-box" aria-hidden="true"><span>❤️</span></span>
+            <span class="dream-label">Saath boorhe hona</span>
+          </div>
+        </div>
+
+        <input class="custom-dream-input" id="custom-dream-input" type="text" maxlength="120" placeholder="Koi aur khwab likho... ✍️" aria-label="Koi aur khwab jo tum hamari list mein daalna chaho" />
+
+        <p class="list-footer-line">Inshallah, sab saath ❤️</p>
+        <p class="inline-status" id="dreams-status" aria-live="polite"></p>
+        <div class="action-row">
+          <button class="btn-primary btn-rose" id="dreams-send-btn" type="button">Khwab bhejo 💖</button>
+          <button class="btn-primary btn-gold" id="hamari-list-next" type="button">Aage chalo ➜</button>
+          <button class="btn-ghost" id="hamari-list-skip" data-next="11" type="button" style="display:none">Phir bhi chalo ➜</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 11: MOOD & DIL KI BAAT REPLY -->
+    <section class="scene" id="scene-11" aria-label="Tumhari baat">
+      <div class="scene-inner">
+        <h2 class="scene-title">Tumhari Baat</h2>
+
+        <div class="mood-box">
+          <p class="mood-question">Yeh sab dekh kar abhi kaisa lag raha hai?</p>
+          <div class="mood-grid" id="mood-grid">
+            <button class="mood-btn" type="button" data-mood="Khush 😊">Khush 😊</button>
+            <button class="mood-btn" type="button" data-mood="Emotional 🥺">Emotional 🥺</button>
+            <button class="mood-btn" type="button" data-mood="Pyaar aa raha hai ❤️">Pyaar aa raha hai ❤️</button>
+            <button class="mood-btn" type="button" data-mood="Bohot special ✨">Bohot special ✨</button>
+          </div>
+          <p class="inline-status" id="mood-status" aria-live="polite"></p>
+        </div>
+
+        <form class="reply-box" id="reply-form" novalidate>
+          <textarea class="reply-textarea" id="reply-input" rows="2" maxlength="500" placeholder="Mere liye Naya Saal ke liye koi paigham ya dua... 💌" aria-label="Mere liye Naya Saal ke liye koi paigham ya dua"></textarea>
+          <p class="inline-status" id="reply-status" aria-live="polite"></p>
+          <div class="action-row">
+            <button class="btn-primary btn-rose" id="reply-send-btn" type="submit">Paigham bhejo 💌</button>
+            <button class="btn-primary btn-gold" id="scene11-next" type="button">Aage chalo ➜</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- SCENE 12: THE QUESTION -->
+    <section class="scene" id="scene-12" aria-label="Ek khaas sawal">
+      <div class="scene-inner">
+        <div class="choice-burst-layer" id="choice-burst-layer" aria-hidden="true"></div>
+        <div class="ring-glow" aria-hidden="true">💍</div>
+        <h2 class="scene-title">Har New Year mere saath manao gi?</h2>
+        <p class="subtitle">Aaj bhi, kal bhi, aur aane wali har zindagi ki subah bhi...</p>
+
+        <div class="choice-row">
+          <button class="btn-primary btn-rose choice-btn" id="btn-yes" type="button">Haan ❤️</button>
+          <button class="btn-primary btn-gold choice-btn" id="btn-definitely" type="button">Bilkul haan 💍</button>
+        </div>
+
+        <p class="choice-hint">Tumhara jawab mujhe mil jayega 💌</p>
+        <p class="choice-status" id="choice-status" aria-live="polite"></p>
+        <button class="btn-primary btn-gold" id="scene12-next" data-next="13" type="button" style="display:none">Aage chalo ➜</button>
+      </div>
+    </section>
+
+    <!-- SCENE 13: FINALE -->
+    <section class="scene" id="scene-13" aria-label="Naya Saal Mubarak">
+      <div class="scene-inner">
+        <div class="finale-card">
+          <span class="finale-heart-badge" aria-hidden="true">🎆💖🎇</span>
+          <h2 class="finale-heading">Happy New Year, meri hone wali biwi</h2>
+          <p class="finale-sub" id="finale-note">
+            2027 aur uske baad ke har saal mein meri duaon ka sabse khoobsurat hissa sirf tum ho. Tumhara haath kabhi nahi chhorunga.
+          </p>
+          <button class="btn-primary btn-gold" data-next="14" type="button">Aage chalo ➜</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 14: QUIET BIRTHDAY TEASER -->
+    <section class="scene" id="scene-14" aria-label="Birthday ka ishara">
+      <div class="scene-inner">
+        <div class="teaser-card">
+          <span class="teaser-cake" aria-hidden="true">🌙✨</span>
+          <p class="teaser-line">18 March bhi aa rahi hai... tayyar rehna 🎂</p>
+          <p class="teaser-sub">Abhi toh sirf Naya Saal shuru hua hai, asli jashn abhi baqi hai.</p>
+          <button class="btn-primary" id="replay-btn" type="button">Dobara dekho ↺</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Open-when letter modal -->
+  <div class="letter-modal" id="letter-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-hidden="true">
+    <div class="letter-modal-card">
+      <h3 class="letter-modal-title" id="modal-title"></h3>
+      <p class="letter-modal-body" id="modal-body"></p>
+      <div class="modal-reactions" id="modal-reactions"></div>
+      <p class="reaction-status" id="modal-reaction-status" aria-live="polite"></p>
+      <button class="btn-primary btn-gold" id="modal-close-btn" type="button" style="align-self:center">Band karo ✕</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+      let prefersReducedMotion = reducedMotionQuery.matches;
+      if (typeof reducedMotionQuery.addEventListener === 'function') {
+        reducedMotionQuery.addEventListener('change', (e) => {
+          prefersReducedMotion = e.matches;
+        });
+      }
+
+      /* ---------------- STARFIELD ---------------- */
+      const skyBg = document.getElementById('sky-bg');
+      (function buildStars() {
+        const count = 34;
+        const frag = document.createDocumentFragment();
+        const colors = ['', '', 'gold', 'rose'];
+        for (let i = 0; i < count; i++) {
+          const s = document.createElement('span');
+          const size = (i % 3 === 0 ? 3 : 2);
+          s.className = 'star ' + colors[i % colors.length];
+          s.style.width = size + 'px';
+          s.style.height = size + 'px';
+          s.style.left = ((i * 37 + 11) % 98) + '%';
+          s.style.top = ((i * 53 + 7) % 96) + '%';
+          s.style.setProperty('--dur', (2.8 + (i % 5) * 0.7) + 's');
+          s.style.setProperty('--delay', ((i % 7) * 0.45) + 's');
+          frag.appendChild(s);
+        }
+        skyBg.appendChild(frag);
+      })();
+
+      /* ---------------- WEB AUDIO MUSIC BOX ---------------- */
+      let audioCtx = null;
+      let musicTimer = null;
+      let musicStarted = false;
+      let isMuted = false;
+      let noteIndex = 0;
+
+      const melody = [
+        587.33, 739.99, 880.00, 1174.66, 880.00, 739.99,
+        493.88, 739.99, 987.77, 1174.66, 987.77, 739.99,
+        440.00, 659.25, 880.00, 1108.73, 880.00, 659.25,
+        392.00, 587.33, 783.99, 987.77, 880.00, 739.99
+      ];
+
+      const muteBtn = document.getElementById('mute-btn');
+      const iconOn = document.getElementById('icon-sound-on');
+      const iconOff = document.getElementById('icon-sound-off');
+      const muteLabel = document.getElementById('mute-label');
+
+      function updateMuteUI() {
+        muteBtn.setAttribute('aria-pressed', String(isMuted));
+        iconOn.style.display = isMuted ? 'none' : 'block';
+        iconOff.style.display = isMuted ? 'block' : 'none';
+        muteLabel.textContent = isMuted ? 'Band' : 'Sangeet';
+      }
+
+      function playMusicBoxNote(freq) {
+        if (!audioCtx || isMuted || audioCtx.state !== 'running') return;
+        const now = audioCtx.currentTime;
+
+        const osc1 = audioCtx.createOscillator();
+        const osc2 = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const overtoneGain = audioCtx.createGain();
+
+        osc1.type = 'sine';
+        osc1.frequency.setValueAtTime(freq, now);
+
+        osc2.type = 'triangle';
+        osc2.frequency.setValueAtTime(freq * 2, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.065, now + 0.018);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.35);
+
+        overtoneGain.gain.setValueAtTime(0.0001, now);
+        overtoneGain.gain.exponentialRampToValueAtTime(0.015, now + 0.012);
+        overtoneGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
+
+        osc1.connect(gain);
+        osc2.connect(overtoneGain);
+        overtoneGain.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + 1.4);
+        osc2.stop(now + 0.5);
+      }
+
+      function startMusicBox() {
+        if (musicStarted) {
+          if (audioCtx && audioCtx.state === 'suspended' && !isMuted) {
+            audioCtx.resume().catch(() => {});
+          }
+          return;
+        }
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+
+        try {
+          audioCtx = new AudioContextClass();
+          musicStarted = true;
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(() => {});
+          }
+          playMusicBoxNote(melody[noteIndex]);
+          noteIndex = (noteIndex + 1) % melody.length;
+
+          musicTimer = window.setInterval(() => {
+            if (!isMuted && document.visibilityState === 'visible') {
+              playMusicBoxNote(melody[noteIndex]);
+              noteIndex = (noteIndex + 1) % melody.length;
+            }
+          }, 560);
+        } catch (err) {
+          // Audio blocked or unsupported
+        }
+      }
+
+      function handleFirstInteraction(e) {
+        if (e.target && e.target.closest && e.target.closest('#mute-btn')) return;
+        startMusicBox();
+        document.removeEventListener('pointerdown', handleFirstInteraction);
+        document.removeEventListener('keydown', handleFirstInteraction);
+      }
+      document.addEventListener('pointerdown', handleFirstInteraction, { passive: true });
+      document.addEventListener('keydown', handleFirstInteraction);
+
+      muteBtn.addEventListener('click', () => {
+        if (!musicStarted) startMusicBox();
+        isMuted = !isMuted;
+        if (audioCtx) {
+          if (isMuted && audioCtx.state === 'running') {
+            audioCtx.suspend().catch(() => {});
+          } else if (!isMuted && audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(() => {});
+          }
+        }
+        updateMuteUI();
+      });
+
+      /* ---------------- SHARED HEART BURST HELPER ---------------- */
+      function spawnHeartBurst(layerEl) {
+        if (prefersReducedMotion || !layerEl) return;
+        const symbols = ['❤️', '💖', '💛', '✨', '💕'];
+        const count = 14;
+        for (let i = 0; i < count; i++) {
+          const h = document.createElement('span');
+          h.className = 'burst-heart';
+          h.textContent = symbols[i % symbols.length];
+          const angle = (Math.PI * 2 * i) / count;
+          const radius = 64 + (i % 3) * 28;
+          h.style.setProperty('--bx', Math.round(Math.cos(angle) * radius) + 'px');
+          h.style.setProperty('--by', Math.round(Math.sin(angle) * radius - 18) + 'px');
+          layerEl.appendChild(h);
+          window.setTimeout(() => {
+            if (h.parentNode) h.parentNode.removeChild(h);
+          }, 1100);
+        }
+      }
+
+      /* ---------------- SCENE NAVIGATION ---------------- */
+      const totalScenes = 14;
+      let currentScene = 1;
+      let isUnlocked = false;
+      const scenes = [];
+      const dotsContainer = document.getElementById('progress-dots');
+      const dots = [];
+
+      for (let i = 1; i <= totalScenes; i++) {
+        scenes[i] = document.getElementById('scene-' + i);
+        const d = document.createElement('button');
+        d.type = 'button';
+        d.className = 'dot' + (i === 1 ? ' active' : '');
+        d.setAttribute('aria-label', 'Safha ' + i);
+        d.addEventListener('click', () => {
+          if (!isUnlocked && i > 1) return;
+          goToScene(i);
+        });
+        dotsContainer.appendChild(d);
+        dots[i] = d;
+      }
+
+      function goToScene(num) {
+        if (num < 1 || num > totalScenes || num === currentScene) return;
+        if (!isUnlocked && num > 1) return;
+
+        scenes[currentScene].classList.remove('active');
+        currentScene = num;
+        scenes[currentScene].classList.add('active');
+        if (typeof window.scrollTo === 'function') {
+          window.scrollTo(0, 0);
+        }
+
+        for (let i = 1; i <= totalScenes; i++) {
+          dots[i].classList.toggle('active', i === currentScene);
+          dots[i].classList.toggle('visited', i < currentScene);
+        }
+
+        if (currentScene === 4) {
+          startTypewriter();
+        }
+        if (currentScene === 8) {
+          startGame();
+        } else {
+          stopGame();
+        }
+        if (currentScene === 13) {
+          startFireworks();
+        } else {
+          stopFireworks();
+        }
+      }
+
+      document.querySelectorAll('[data-next]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = Number(btn.getAttribute('data-next'));
+          goToScene(target);
+        });
+      });
+
+      /* ---------------- SCENE 1: SECRET LOCK (18 MARCH) ---------------- */
+      const lockForm = document.getElementById('lock-form');
+      const lockDay = document.getElementById('lock-day');
+      const lockMonth = document.getElementById('lock-month');
+      const unlockBtn = document.getElementById('unlock-btn');
+      const lockFeedback = document.getElementById('lock-feedback');
+      const lockHint = document.getElementById('lock-hint');
+      const lockBurstLayer = document.getElementById('lock-burst-layer');
+
+      let wrongTries = 0;
+      let unlocking = false;
+
+      function sanitizeDigits(inputEl) {
+        inputEl.value = inputEl.value.replace(/\D/g, '').slice(0, 2);
+      }
+
+      lockDay.addEventListener('input', () => {
+        sanitizeDigits(lockDay);
+        if (lockDay.value.length === 2) {
+          lockMonth.focus();
+        }
+      });
+
+      lockMonth.addEventListener('input', () => {
+        sanitizeDigits(lockMonth);
+      });
+
+      function triggerShake() {
+        if (prefersReducedMotion) return;
+        lockForm.classList.remove('shake');
+        void lockForm.offsetWidth;
+        lockForm.classList.add('shake');
+      }
+
+      lockForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        startMusicBox();
+        if (unlocking) return;
+
+        const dayNum = parseInt(lockDay.value.trim(), 10);
+        const monthNum = parseInt(lockMonth.value.trim(), 10);
+
+        if (dayNum === 18 && monthNum === 3) {
+          unlocking = true;
+          isUnlocked = true;
+          dotsContainer.classList.remove('locked');
+          unlockBtn.disabled = true;
+          lockFeedback.style.color = 'var(--gold)';
+          lockFeedback.textContent = 'Khush aamdeed, meri jaan ❤️';
+          spawnHeartBurst(lockBurstLayer);
+          window.setTimeout(() => {
+            goToScene(2);
+            unlocking = false;
+            unlockBtn.disabled = false;
+          }, 3000);
+        } else {
+          wrongTries++;
+          lockFeedback.style.color = 'var(--rose)';
+          lockFeedback.textContent = 'Hmm, yaad karo jaan 🥺';
+          triggerShake();
+          if (wrongTries >= 3) {
+            lockHint.classList.add('show');
+          }
+        }
+      });
+
+      /* ---------------- SCENE 2: ENVELOPE ---------------- */
+      const envelopeBtn = document.getElementById('envelope-btn');
+      const envHint = document.getElementById('env-hint');
+      let envelopeOpened = false;
+
+      envelopeBtn.addEventListener('click', () => {
+        startMusicBox();
+        if (envelopeOpened) {
+          goToScene(3);
+          return;
+        }
+        envelopeOpened = true;
+        envelopeBtn.classList.add('opened');
+        envHint.textContent = '💖 Khul raha hai...';
+        window.setTimeout(() => {
+          goToScene(3);
+        }, prefersReducedMotion ? 180 : 1050);
+      });
+
+      /* ---------------- SCENE 3: LIVE COUNTDOWN ---------------- */
+      const targetTime = new Date(2027, 0, 1, 0, 0, 0, 0).getTime();
+      const cdDays = document.getElementById('cd-days');
+      const cdHours = document.getElementById('cd-hours');
+      const cdMins = document.getElementById('cd-mins');
+      const cdSecs = document.getElementById('cd-secs');
+      const countdownGrid = document.getElementById('countdown-grid');
+      const midnightBanner = document.getElementById('midnight-banner');
+      const countdownSub = document.getElementById('countdown-sub');
+
+      function pad2(n) {
+        return n < 10 ? '0' + n : String(n);
+      }
+
+      function updateCountdown() {
+        const diff = targetTime - Date.now();
+        if (diff <= 0) {
+          countdownGrid.style.display = 'none';
+          countdownSub.style.display = 'none';
+          midnightBanner.classList.add('show');
+          return;
+        }
+        const totalSeconds = Math.floor(diff / 1000);
+        const days = Math.floor(totalSeconds / 86400);
+        const hours = Math.floor((totalSeconds % 86400) / 3600);
+        const mins = Math.floor((totalSeconds % 3600) / 60);
+        const secs = totalSeconds % 60;
+
+        cdDays.textContent = pad2(days);
+        cdHours.textContent = pad2(hours);
+        cdMins.textContent = pad2(mins);
+        cdSecs.textContent = pad2(secs);
+      }
+
+      updateCountdown();
+      window.setInterval(updateCountdown, 1000);
+
+      /* ---------------- SCENE 4: LOVE LETTER TYPEWRITER ---------------- */
+      const letterText =
+        'Yeh saal chahe kaisa bhi guzra ho, is saal ki sabse khoobsurat aur behtareen cheez sirf tum ho.\n\n' +
+        'Tumhare saath har lamha ek khwab jaisa lagta hai. Main chahta hoon ke 2027 hi nahi, aane wala har saal, har subah aur har shaam sirf tumhare naam ho — hamesha tumhare saath.';
+
+      const letterTypedEl = document.getElementById('letter-typed');
+      const letterCaret = document.getElementById('letter-caret');
+      const letterSign = document.getElementById('letter-sign');
+      const skipTypeBtn = document.getElementById('skip-type-btn');
+
+      let typeTimer = null;
+      let typeIndex = 0;
+      let letterDone = false;
+
+      function finishTypewriter() {
+        if (typeTimer) {
+          clearTimeout(typeTimer);
+          typeTimer = null;
+        }
+        letterTypedEl.textContent = letterText;
+        letterCaret.classList.add('done');
+        letterSign.classList.add('show');
+        skipTypeBtn.style.display = 'none';
+        letterDone = true;
+      }
+
+      function stepTypewriter() {
+        if (typeIndex >= letterText.length) {
+          finishTypewriter();
+          return;
+        }
+        const ch = letterText.charAt(typeIndex);
+        letterTypedEl.textContent += ch;
+        typeIndex++;
+        const delay = ch === '\n' ? 220 : (ch === '.' || ch === '—' ? 140 : 28);
+        typeTimer = window.setTimeout(stepTypewriter, delay);
+      }
+
+      function startTypewriter() {
+        if (letterDone) return;
+        if (prefersReducedMotion) {
+          finishTypewriter();
+          return;
+        }
+        if (typeTimer) return;
+        stepTypewriter();
+      }
+
+      skipTypeBtn.addEventListener('click', finishTypewriter);
+
+      /* ---------------- SCENE 5: 5 FLIP CARDS ---------------- */
+      document.querySelectorAll('.flip-card').forEach((card) => {
+        const toggleCard = () => {
+          const flipped = card.classList.toggle('flipped');
+          card.setAttribute('aria-pressed', String(flipped));
+        };
+        card.addEventListener('click', toggleCard);
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggleCard();
+          }
+        });
+      });
+
+      /* ---------------- SCENE 6: JAR OF HEARTS ---------------- */
+      const promises = [
+        'Main hamesha tumhari har chhoti badi baat poori tawajjo se sununga.',
+        'Chahe din kitna hi mushkil kyun na ho, tumhara haath kabhi nahi chhorunga.',
+        'Jab bhi tum udaas hogi, tumhe hansane ki har mumkin koshish karunga.',
+        'Kabhi kisi baat par narazgi hui bhi, toh raat sone se pehle tumhe manaunga.',
+        'Tumhare khwabon ko apne khwabon ki tarah sajunga aur har qadam par saath dunga.',
+        'Har Naya Saal tumhari muskurahat ke saath shuru karne ki koshish karunga.',
+        'Zindagi ke har mod par sirf tumhe hi chunta rahunga — aaj bhi aur hamesha bhi.'
+      ];
+
+      const jarBtn = document.getElementById('jar-btn');
+      const jarStage = document.getElementById('jar-stage');
+      const promiseCountEl = document.getElementById('promise-count');
+      const promiseTextEl = document.getElementById('promise-text');
+      let promiseCursor = 0;
+
+      function spawnFloatingHeart() {
+        if (prefersReducedMotion) return;
+        const h = document.createElement('span');
+        h.className = 'floating-heart';
+        h.textContent = promiseCursor % 2 === 0 ? '💖' : '💛';
+        const drift = ((promiseCursor % 3) - 1) * 24;
+        h.style.setProperty('--drift', drift + 'px');
+        jarStage.appendChild(h);
+        window.setTimeout(() => {
+          if (h.parentNode) h.parentNode.removeChild(h);
+        }, 1200);
+      }
+
+      jarBtn.addEventListener('click', () => {
+        const idx = promiseCursor % promises.length;
+        promiseCountEl.textContent = 'Waada ' + (idx + 1) + ' / ' + promises.length;
+        promiseTextEl.textContent = promises[idx];
+        promiseCursor++;
+        spawnFloatingHeart();
+      });
+
+      /* ---------------- SCENE 7: AAJ KI RAAT KA SITARA ---------------- */
+      const starSkyBox = document.getElementById('star-sky-box');
+      const starCountEl = document.getElementById('star-count');
+      const starReasonTextEl = document.getElementById('star-reason-text');
+
+      const starData = [
+        {
+          sx: 16, sy: 24, hx: 50.0, hy: 40.9,
+          reason: 'Tumhari awaaz sun kar mere saare din ki thakan pal bhar mein utar jaati hai.'
+        },
+        {
+          sx: 78, sy: 20, hx: 65.9, hy: 25.9,
+          reason: 'Tum bina kuch kahe bhi meri har khamoshi aur har uljhan samajh leti ho.'
+        },
+        {
+          sx: 45, sy: 18, hx: 75.9, hy: 53.6,
+          reason: 'Tumhare saath har chhoti si mulaqat aur har mamooli baat bhi khaas ban jaati hai.'
+        },
+        {
+          sx: 85, sy: 62, hx: 59.4, hy: 76.4,
+          reason: 'Tumhari saadgi aur masoomiyat mujhe har roz naye sire se tumhara deewana banati hai.'
+        },
+        {
+          sx: 24, sy: 76, hx: 50.0, hy: 88.6,
+          reason: 'Tum mushkil waqt mein bhi mera sabse bada sahara aur meri himmat ban kar khadi rehti ho.'
+        },
+        {
+          sx: 60, sy: 48, hx: 40.6, hy: 76.4,
+          reason: 'Tumhari muskurahat dekh kar lagta hai ke duniya ki saari khushiyan mere paas hain.'
+        },
+        {
+          sx: 14, sy: 52, hx: 24.1, hy: 53.6,
+          reason: 'Tumhare khayal se hi mera dil sukoon aur shukr se bhar jaata hai.'
+        },
+        {
+          sx: 62, sy: 80, hx: 34.1, hy: 25.9,
+          reason: 'Kyunke tum sirf meri mohabbat nahi, meri har dua aur mera poora mustaqbil ho.'
+        }
+      ];
+
+      let foundStarsCount = 0;
+      const starButtons = [];
+
+      starData.forEach((item, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'star-node';
+        btn.style.left = item.sx + '%';
+        btn.style.top = item.sy + '%';
+        btn.setAttribute('aria-label', 'Sitara ' + (idx + 1));
+
+        const orb = document.createElement('span');
+        orb.className = 'star-orb';
+        orb.textContent = '✨';
+        btn.appendChild(orb);
+
+        btn.addEventListener('click', () => {
+          if (!btn.classList.contains('found')) {
+            btn.classList.add('found');
+            orb.textContent = '⭐';
+            foundStarsCount++;
+          }
+          starReasonTextEl.textContent = item.reason;
+
+          if (foundStarsCount >= starData.length) {
+            starCountEl.textContent = '8 / 8 sitare — Sab mil kar dil ban gaye ❤️';
+            starSkyBox.classList.add('heart-formed');
+            starButtons.forEach((b, i) => {
+              b.style.left = starData[i].hx + '%';
+              b.style.top = starData[i].hy + '%';
+            });
+          } else {
+            starCountEl.textContent = foundStarsCount + ' / ' + starData.length + ' sitare';
+          }
+        });
+
+        starSkyBox.appendChild(btn);
+        starButtons.push(btn);
+      });
+
+      /* ---------------- SCENE 8: GAME - 10 DIL PAKRO ---------------- */
+      const gameArena = document.getElementById('game-arena');
+      const gameScoreEl = document.getElementById('game-score');
+      const gameWinOverlay = document.getElementById('game-win-overlay');
+      const heartIcons = ['❤️', '💖', '💕', '💗', '💛'];
+
+      let caughtCount = 0;
+      let gameWon = false;
+      let gameRunning = false;
+      let gameRaf = null;
+      let lastFrameTs = 0;
+      let lastSpawnTs = 0;
+      let activeHearts = [];
+
+      function clearFallingHearts() {
+        activeHearts.forEach((item) => {
+          if (item.el.parentNode) item.el.parentNode.removeChild(item.el);
+        });
+        activeHearts = [];
+      }
+
+      function spawnCatchPop(x, y) {
+        if (prefersReducedMotion) return;
+        const pop = document.createElement('span');
+        pop.className = 'catch-pop';
+        pop.textContent = '+1 💖';
+        pop.style.left = (x + 25) + 'px';
+        pop.style.top = Math.max(12, y) + 'px';
+        gameArena.appendChild(pop);
+        window.setTimeout(() => {
+          if (pop.parentNode) pop.parentNode.removeChild(pop);
+        }, 650);
+      }
+
+      function spawnGameHeart() {
+        if (!gameRunning || gameWon || activeHearts.length >= 5) return;
+        const arenaW = gameArena.clientWidth || 300;
+        const arenaH = gameArena.clientHeight || 280;
+        const x = 6 + Math.random() * Math.max(12, arenaW - 58);
+        const y = prefersReducedMotion ? (20 + Math.random() * Math.max(40, arenaH - 90)) : -48;
+        const speed = prefersReducedMotion ? 0 : (78 + Math.random() * 52);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'falling-heart';
+        btn.textContent = heartIcons[Math.floor(Math.random() * heartIcons.length)];
+        btn.setAttribute('aria-label', 'Dil pakro');
+        btn.style.transform = 'translate3d(' + x + 'px, ' + y + 'px, 0)';
+
+        const item = { el: btn, x, y, speed, caught: false };
+
+        const catchHeart = (e) => {
+          e.preventDefault();
+          if (item.caught || gameWon) return;
+          item.caught = true;
+          if (btn.parentNode) btn.parentNode.removeChild(btn);
+          activeHearts = activeHearts.filter((h) => h !== item);
+
+          caughtCount = Math.min(10, caughtCount + 1);
+          gameScoreEl.textContent = caughtCount + ' / 10';
+          spawnCatchPop(item.x, item.y);
+
+          if (caughtCount >= 10) {
+            gameWon = true;
+            stopGame();
+            gameWinOverlay.classList.add('show');
+          } else if (prefersReducedMotion) {
+            spawnGameHeart();
+          }
+        };
+
+        btn.addEventListener('pointerdown', catchHeart);
+        btn.addEventListener('click', catchHeart);
+
+        gameArena.appendChild(btn);
+        activeHearts.push(item);
+      }
+
+      function gameLoop(ts) {
+        if (!gameRunning || gameWon) return;
+        if (!lastFrameTs) lastFrameTs = ts;
+        const dt = Math.min(0.05, (ts - lastFrameTs) / 1000);
+        lastFrameTs = ts;
+
+        const arenaH = gameArena.clientHeight || 280;
+
+        if (!prefersReducedMotion && ts - lastSpawnTs > 680) {
+          lastSpawnTs = ts;
+          spawnGameHeart();
+        }
+
+        for (let i = activeHearts.length - 1; i >= 0; i--) {
+          const item = activeHearts[i];
+          item.y += item.speed * dt;
+          if (item.y > arenaH + 10) {
+            if (item.el.parentNode) item.el.parentNode.removeChild(item.el);
+            activeHearts.splice(i, 1);
+            continue;
+          }
+          item.el.style.transform = 'translate3d(' + item.x + 'px, ' + item.y + 'px, 0)';
+        }
+
+        gameRaf = window.requestAnimationFrame(gameLoop);
+      }
+
+      function startGame() {
+        if (gameWon) return;
+        gameRunning = true;
+        lastFrameTs = 0;
+        lastSpawnTs = 0;
+        clearFallingHearts();
+        spawnGameHeart();
+        if (prefersReducedMotion) {
+          spawnGameHeart();
+          spawnGameHeart();
+          return;
+        }
+        gameRaf = window.requestAnimationFrame(gameLoop);
+      }
+
+      function stopGame() {
+        gameRunning = false;
+        if (gameRaf) {
+          window.cancelAnimationFrame(gameRaf);
+          gameRaf = null;
+        }
+        clearFallingHearts();
+      }
+
+      /* ---------------- SHARED WEB3FORMS HELPER ---------------- */
+      const WEB3FORMS_ACCESS_KEY = '69d4d585-9191-49fd-aae5-c9f478be48fb';
+
+      async function sendToWeb3FormsDetailed(subject, message) {
+        const payload = {
+          access_key: WEB3FORMS_ACCESS_KEY,
+          subject: subject,
+          from_name: 'New Year Surprise',
+          message: message
+        };
+
+        try {
+          const response = await fetch('https://api.web3forms.com/submit', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json'
+            },
+            body: JSON.stringify(payload)
+          });
+          const data = await response.json().catch(() => null);
+          if (response.ok && data && data.success === true) {
+            return { ok: true, status: response.status, error: '' };
+          }
+          return {
+            ok: false,
+            status: response.status || 0,
+            error: (data && data.message) ? String(data.message) : (response.status ? 'HTTP ' + response.status : '')
+          };
+        } catch (err) {
+          // Fallback without JSON preflight (helpful when opened directly via file://)
+          if (typeof FormData !== 'undefined') {
+            try {
+              const fd = new FormData();
+              fd.append('access_key', WEB3FORMS_ACCESS_KEY);
+              fd.append('subject', subject);
+              fd.append('from_name', 'New Year Surprise');
+              fd.append('message', message);
+              const fallbackRes = await fetch('https://api.web3forms.com/submit', {
+                method: 'POST',
+                headers: { 'Accept': 'application/json' },
+                body: fd
+              });
+              const fallbackData = await fallbackRes.json().catch(() => null);
+              if (fallbackRes.ok && fallbackData && fallbackData.success === true) {
+                return { ok: true, status: fallbackRes.status, error: '' };
+              }
+              return {
+                ok: false,
+                status: fallbackRes.status,
+                error: (fallbackData && fallbackData.message) ? String(fallbackData.message) : ('HTTP ' + fallbackRes.status)
+              };
+            } catch (fallbackErr) {
+              return { ok: false, status: 0, error: fallbackErr && fallbackErr.message ? fallbackErr.message : 'Network error' };
+            }
+          }
+          return { ok: false, status: 0, error: err && err.message ? err.message : 'Network error' };
+        }
+      }
+
+      async function sendToWeb3Forms(subject, message) {
+        const res = await sendToWeb3FormsDetailed(subject, message);
+        return res.ok;
+      }
+
+      /* ---------------- SCENE 9: OPEN WHEN LETTERS ---------------- */
+      const openWhenLetters = {
+        udaas: {
+          title: 'Jab udaas ho',
+          body: 'Meri jaan, agar aaj dil bhari hai ya kisi baat ne tumhe udaas kiya hai, toh bas aankhein band karke yeh mehsoos karo ke main tumhare bilkul paas hoon. Duniya ki koi bhi mushkil tumhari muskurahat se badi nahi hai. Mujhe yaad karna ya message karna — main hamesha tumhari baat sunne aur tumhe sambhalne ke liye hazir hoon. Tum akeli kabhi nahi ho.',
+          reactions: [
+            'Thora behtar laga 🥺',
+            'Abhi hug chahiye 🫂',
+            'Muskurayi tumhari wajah se 😊'
+          ]
+        },
+        yaad: {
+          title: 'Jab meri yaad aaye',
+          body: 'Jab bhi meri yaad aaye, toh bas itna jaan lena ke main bhi us waqt kahin na kahin tumhare hi khayalon mein khoya hoon. Hum chahe jitne bhi faasle par hon, mera har din tumhari yaad se shuru aur tumhari duaon par khatam hota hai. Bas thoda sa intezar — jald hi har subah aur har shaam saath honge.',
+          reactions: [
+            'Bohot yaad aa rahe ho ❤️',
+            'Abhi baat karni hai 📞',
+            'Love you bachaww 💋'
+          ]
+        },
+        gussa: {
+          title: 'Jab mujh pe gussa ho',
+          body: 'Achha baba, ghalti meri hi hogi — main bina behas kiye maanta hoon! Tumhara gussa bhi mujhe pyara lagta hai, par tumhari narazgi mujhse zyada der bardasht nahi hoti. Thoda sa muskura do na, meri jaan? Aao ek cup chai aur ek pyari si maafi ke saath sulah kar lein. Main hamesha tumhe manane ko tayyar hoon.',
+          reactions: [
+            'Chalo maaf kiya 😌',
+            'Pehle chai / treat lao ☕',
+            'Abhi bhi thora gussa hoon 😤'
+          ]
+        }
+      };
+
+      const letterModal = document.getElementById('letter-modal');
+      const modalTitle = document.getElementById('modal-title');
+      const modalBody = document.getElementById('modal-body');
+      const modalReactionsBox = document.getElementById('modal-reactions');
+      const modalCloseBtn = document.getElementById('modal-close-btn');
+      const modalReactionStatus = document.getElementById('modal-reaction-status');
+
+      let openWhenTimer = null;
+      let activeLetterKey = '';
+      let isSendingReaction = false;
+      const sentLetterReactions = {};
+
+      function renderModalReactions() {
+        const data = openWhenLetters[activeLetterKey];
+        const chosen = sentLetterReactions[activeLetterKey] || '';
+        modalReactionsBox.innerHTML = '';
+
+        if (!data) return;
+        data.reactions.forEach((reactionText) => {
+          const rBtn = document.createElement('button');
+          rBtn.type = 'button';
+          rBtn.className = 'reaction-btn' + (reactionText === chosen ? ' selected' : '');
+          rBtn.textContent = reactionText;
+          rBtn.disabled = Boolean(chosen) || isSendingReaction;
+
+          rBtn.addEventListener('click', async () => {
+            if (!activeLetterKey || isSendingReaction || sentLetterReactions[activeLetterKey]) return;
+            isSendingReaction = true;
+            Array.from(modalReactionsBox.querySelectorAll('.reaction-btn')).forEach((b) => {
+              b.disabled = true;
+              b.classList.toggle('selected', b === rBtn);
+            });
+            modalReactionStatus.className = 'reaction-status';
+            modalReactionStatus.textContent = 'Bhej raha hoon...';
+
+            const ok = await sendToWeb3Forms(
+              'Open When reaction 💌',
+              'Lifafa: ' + data.title +
+                '\nReaction: ' + reactionText +
+                '\nLocal date & time: ' + new Date().toLocaleString()
+            );
+
+            isSendingReaction = false;
+            if (ok) {
+              sentLetterReactions[activeLetterKey] = reactionText;
+              renderModalReactions();
+              modalReactionStatus.className = 'reaction-status';
+              modalReactionStatus.textContent = 'Pohnch gaya! 💖';
+            } else {
+              Array.from(modalReactionsBox.querySelectorAll('.reaction-btn')).forEach((b) => {
+                b.disabled = false;
+                b.classList.remove('selected');
+              });
+              modalReactionStatus.className = 'reaction-status error';
+              modalReactionStatus.textContent = 'Nahi gaya, dobara dabao';
+            }
+          });
+
+          modalReactionsBox.appendChild(rBtn);
+        });
+
+        modalReactionStatus.className = 'reaction-status';
+        modalReactionStatus.textContent = chosen ? 'Pohnch gaya! 💖' : '';
+      }
+
+      function closeOpenWhenModal() {
+        letterModal.classList.remove('show');
+        letterModal.setAttribute('aria-hidden', 'true');
+      }
+
+      document.querySelectorAll('[data-openwhen]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-openwhen');
+          const data = openWhenLetters[key];
+          if (!data) return;
+
+          activeLetterKey = key;
+          btn.classList.add('opened');
+          modalTitle.textContent = data.title;
+          modalBody.textContent = data.body;
+          renderModalReactions();
+
+          if (openWhenTimer) clearTimeout(openWhenTimer);
+          openWhenTimer = window.setTimeout(() => {
+            letterModal.classList.add('show');
+            letterModal.setAttribute('aria-hidden', 'false');
+          }, prefersReducedMotion ? 50 : 280);
+        });
+      });
+
+      modalCloseBtn.addEventListener('click', closeOpenWhenModal);
+      letterModal.addEventListener('click', (e) => {
+        if (e.target === letterModal) closeOpenWhenModal();
+      });
+
+      /* ---------------- SCENE 10: HAMARI LIST ---------------- */
+      const customDreamInput = document.getElementById('custom-dream-input');
+      const dreamsSendBtn = document.getElementById('dreams-send-btn');
+      const hamariListNext = document.getElementById('hamari-list-next');
+      const hamariListSkip = document.getElementById('hamari-list-skip');
+      const dreamsStatus = document.getElementById('dreams-status');
+      let lastSentDreamsSignature = '';
+      let isSendingDreams = false;
+
+      function getDreamsSnapshot() {
+        const checkedDreams = Array.from(document.querySelectorAll('.dream-item.checked .dream-label'))
+          .map((el) => el.textContent.trim());
+        const customDream = customDreamInput.value.trim();
+        return {
+          checkedDreams,
+          customDream,
+          signature: checkedDreams.join('|') + '::' + customDream
+        };
+      }
+
+      document.querySelectorAll('.dream-item').forEach((item) => {
+        const toggleDream = () => {
+          const checked = item.classList.toggle('checked');
+          item.setAttribute('aria-checked', String(checked));
+        };
+        item.addEventListener('click', toggleDream);
+        item.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggleDream();
+          }
+        });
+      });
+
+      async function submitHamariList(autoAdvance) {
+        if (isSendingDreams) return;
+        const { checkedDreams, customDream, signature } = getDreamsSnapshot();
+
+        if (checkedDreams.length === 0 && customDream.length === 0) {
+          if (autoAdvance) {
+            goToScene(11);
+          } else {
+            dreamsStatus.className = 'inline-status error';
+            dreamsStatus.textContent = 'Pehle koi khwab chuno ya likho jaan 🥺';
+          }
+          return;
+        }
+
+        if (signature === lastSentDreamsSignature) {
+          if (autoAdvance) goToScene(11);
+          return;
+        }
+
+        isSendingDreams = true;
+        dreamsSendBtn.disabled = true;
+        hamariListNext.disabled = true;
+        dreamsStatus.className = 'inline-status';
+        dreamsStatus.textContent = 'Khwab bhej raha hoon...';
+
+        const listSummary = checkedDreams.length > 0 ? checkedDreams.join(', ') : 'Koi tick nahi';
+        const msg =
+          'Chune hue khwab: ' + listSummary +
+          (customDream ? '\nNaya khwab: ' + customDream : '') +
+          '\nLocal date & time: ' + new Date().toLocaleString();
+
+        const res = await sendToWeb3FormsDetailed('Hamari list ke khwab 💖', msg);
+        isSendingDreams = false;
+        dreamsSendBtn.disabled = false;
+        hamariListNext.disabled = false;
+
+        if (res.ok) {
+          lastSentDreamsSignature = signature;
+          dreamsStatus.className = 'inline-status';
+          dreamsStatus.textContent = 'Mil gaya! 💖';
+          hamariListSkip.style.display = 'none';
+          hamariListNext.style.display = 'inline-flex';
+          if (autoAdvance) {
+            window.setTimeout(() => {
+              goToScene(11);
+            }, prefersReducedMotion ? 100 : 500);
+          }
+        } else {
+          dreamsStatus.className = 'inline-status error';
+          if (res.status === 429) {
+            dreamsStatus.textContent = 'Thori der ruk kar dobara dabao (rate limit)';
+          } else if (window.location && window.location.protocol === 'file:' && res.status === 0) {
+            dreamsStatus.textContent = 'Nahi gaya (file:// block) — Phir bhi aage chalo';
+          } else {
+            dreamsStatus.textContent = 'Nahi gaya, dobara dabao' + (res.error ? ' (' + res.error + ')' : '');
+          }
+          hamariListNext.style.display = 'none';
+          hamariListSkip.style.display = 'inline-flex';
+        }
+      }
+
+      dreamsSendBtn.addEventListener('click', () => submitHamariList(false));
+      hamariListNext.addEventListener('click', () => submitHamariList(true));
+
+      /* ---------------- SCENE 11: MOOD & DIL KI BAAT REPLY ---------------- */
+      const moodBtns = Array.from(document.querySelectorAll('.mood-btn'));
+      const moodStatus = document.getElementById('mood-status');
+      let isSendingMood = false;
+      let sentMood = '';
+
+      moodBtns.forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          if (isSendingMood || sentMood) return;
+          const mood = btn.getAttribute('data-mood');
+          isSendingMood = true;
+          moodBtns.forEach((b) => {
+            b.disabled = true;
+            b.classList.toggle('selected', b === btn);
+          });
+          moodStatus.className = 'inline-status';
+          moodStatus.textContent = 'Bhej raha hoon...';
+
+          const ok = await sendToWeb3Forms(
+            'Aaj ka mood 💭',
+            'Mood: ' + mood + '\nLocal date & time: ' + new Date().toLocaleString()
+          );
+
+          isSendingMood = false;
+          if (ok) {
+            sentMood = mood;
+            moodStatus.className = 'inline-status';
+            moodStatus.textContent = 'Mil gaya! 💖';
+          } else {
+            moodBtns.forEach((b) => {
+              b.disabled = false;
+              b.classList.remove('selected');
+            });
+            moodStatus.className = 'inline-status error';
+            moodStatus.textContent = 'Nahi gaya, dobara dabao';
+          }
+        });
+      });
+
+      const replyForm = document.getElementById('reply-form');
+      const replyInput = document.getElementById('reply-input');
+      const replySendBtn = document.getElementById('reply-send-btn');
+      const replyStatus = document.getElementById('reply-status');
+      const scene11Next = document.getElementById('scene11-next');
+      let isSendingReply = false;
+      let replySent = false;
+
+      async function submitReplyText(text) {
+        isSendingReply = true;
+        replySendBtn.disabled = true;
+        replyStatus.className = 'inline-status';
+        replyStatus.textContent = 'Bhej raha hoon...';
+
+        const ok = await sendToWeb3Forms(
+          'Uska Naya Saal paigham 💌',
+          'Paigham: ' + text + '\nLocal date & time: ' + new Date().toLocaleString()
+        );
+
+        isSendingReply = false;
+        if (ok) {
+          replySent = true;
+          replyInput.disabled = true;
+          replyStatus.className = 'inline-status';
+          replyStatus.textContent = 'Mil gaya! 💖';
+        } else {
+          replySendBtn.disabled = false;
+          replyStatus.className = 'inline-status error';
+          replyStatus.textContent = 'Paigham nahi gaya, dobara dabao';
+        }
+        return ok;
+      }
+
+      replyForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (isSendingReply || replySent) return;
+        const text = replyInput.value.trim();
+        if (!text) {
+          replyStatus.className = 'inline-status error';
+          replyStatus.textContent = 'Pehle kuch pyara sa likho jaan 🥺';
+          return;
+        }
+        await submitReplyText(text);
+      });
+
+      scene11Next.addEventListener('click', async () => {
+        if (isSendingReply) return;
+        const pendingText = replyInput.value.trim();
+        if (pendingText && !replySent) {
+          scene11Next.disabled = true;
+          const ok = await submitReplyText(pendingText);
+          scene11Next.disabled = false;
+          if (ok) {
+            window.setTimeout(() => goToScene(12), prefersReducedMotion ? 100 : 450);
+            return;
+          }
+        }
+        goToScene(12);
+      });
+
+      /* ---------------- SCENE 12: QUESTION & WEB3FORMS ---------------- */
+      const finaleNote = document.getElementById('finale-note');
+      const btnYes = document.getElementById('btn-yes');
+      const btnDefinitely = document.getElementById('btn-definitely');
+      const choiceStatus = document.getElementById('choice-status');
+      const scene12Next = document.getElementById('scene12-next');
+      const choiceBurstLayer = document.getElementById('choice-burst-layer');
+
+      let isSubmittingAnswer = false;
+      let answerSent = false;
+
+      async function handleAnswerChoice(choice) {
+        if (isSubmittingAnswer || answerSent) return;
+        isSubmittingAnswer = true;
+        btnYes.disabled = true;
+        btnDefinitely.disabled = true;
+
+        if (choice === 'Haan ❤️') {
+          finaleNote.textContent =
+            'Tumhara "Haan" sun kar mera Naya Saal abhi se roshan ho gaya. 2027 aur har aane wala saal ab sirf hamara hai.';
+        } else {
+          finaleNote.textContent =
+            'Yeh "Bilkul haan" meri zindagi ka sabse khoobsurat tohfa hai. Ab har saal tumhare haath mein mera haath hoga.';
+        }
+
+        choiceStatus.textContent = 'Bhej raha hoon...';
+        choiceStatus.className = 'choice-status';
+
+        const { checkedDreams, customDream } = getDreamsSnapshot();
+        const extraLines = [];
+        if (checkedDreams.length > 0 || customDream) {
+          extraLines.push(
+            'Hamari list: ' +
+              (checkedDreams.length > 0 ? checkedDreams.join(', ') : 'Koi tick nahi') +
+              (customDream ? ' | Naya khwab: ' + customDream : '')
+          );
+        }
+
+        const ok = await sendToWeb3Forms(
+          'New Year jawab 💌',
+          'Jawab: ' + choice +
+            '\nLocal date & time: ' + new Date().toLocaleString() +
+            (extraLines.length ? '\n' + extraLines.join('\n') : '')
+        );
+
+        if (ok) {
+          answerSent = true;
+          choiceStatus.textContent = 'Mil gaya!';
+          choiceStatus.className = 'choice-status success';
+          spawnHeartBurst(choiceBurstLayer);
+          scene12Next.style.display = 'inline-flex';
+        } else {
+          choiceStatus.textContent = 'Jawab nahi gaya, dobara dabao';
+          choiceStatus.className = 'choice-status error';
+          btnYes.disabled = false;
+          btnDefinitely.disabled = false;
+          scene12Next.style.display = 'inline-flex';
+        }
+        isSubmittingAnswer = false;
+      }
+
+      btnYes.addEventListener('click', () => handleAnswerChoice('Haan ❤️'));
+      btnDefinitely.addEventListener('click', () => handleAnswerChoice('Bilkul haan 💍'));
+
+      /* ---------------- SCENE 13: FIREWORKS + HEART BURST ---------------- */
+      const canvas = document.getElementById('fireworks-canvas');
+      const ctx = canvas.getContext('2d');
+      let fwRaf = null;
+      let fwActive = false;
+      let particles = [];
+      let lastBurstAt = 0;
+      let burstStep = 0;
+      const MAX_PARTICLES = 220;
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        canvas.width = Math.floor(window.innerWidth * dpr);
+        canvas.height = Math.floor(window.innerHeight * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener('resize', resizeCanvas, { passive: true });
+      resizeCanvas();
+
+      function createHeartBurst(cx, cy) {
+        const count = 44;
+        const scale = Math.min(window.innerWidth, window.innerHeight) * 0.0085;
+        for (let i = 0; i < count; i++) {
+          if (particles.length >= MAX_PARTICLES) break;
+          const t = (Math.PI * 2 * i) / count;
+          const hx = 16 * Math.pow(Math.sin(t), 3);
+          const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+          particles.push({
+            x: cx,
+            y: cy,
+            vx: hx * scale * 0.16,
+            vy: hy * scale * 0.16,
+            alpha: 1,
+            decay: 0.011,
+            size: 2.8,
+            color: i % 3 === 0 ? '#ffc857' : '#ff7b9c',
+            gravity: 0.012
+          });
+        }
+      }
+
+      function createRadialBurst(cx, cy) {
+        const count = 32;
+        const palette = ['#ffc857', '#ff7b9c', '#fff4ec'];
+        for (let i = 0; i < count; i++) {
+          if (particles.length >= MAX_PARTICLES) break;
+          const angle = (Math.PI * 2 * i) / count + Math.random() * 0.15;
+          const speed = 1.6 + Math.random() * 2.5;
+          particles.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            alpha: 1,
+            decay: 0.014 + Math.random() * 0.006,
+            size: 2.2,
+            color: palette[i % palette.length],
+            gravity: 0.032
+          });
+        }
+      }
+
+      function drawReducedMotionHeart() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        ctx.clearRect(0, 0, w, h);
+        const cx = w * 0.5;
+        const cy = h * 0.22;
+        const scale = Math.min(w, h) * 0.0085;
+        for (let i = 0; i < 36; i++) {
+          const t = (Math.PI * 2 * i) / 36;
+          const hx = 16 * Math.pow(Math.sin(t), 3) * scale;
+          const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * scale;
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 123, 156, 0.85)' : 'rgba(255, 200, 87, 0.85)';
+          ctx.beginPath();
+          ctx.arc(cx + hx, cy + hy, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function animateFireworks(ts) {
+        if (!fwActive) return;
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+
+        ctx.clearRect(0, 0, w, h);
+
+        if (ts - lastBurstAt > 1150) {
+          lastBurstAt = ts;
+          if (burstStep % 3 === 0) {
+            createHeartBurst(w * 0.5, h * 0.23);
+          } else {
+            const rx = w * (0.2 + Math.random() * 0.6);
+            const ry = h * (0.14 + Math.random() * 0.28);
+            createRadialBurst(rx, ry);
+          }
+          burstStep++;
+        }
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += p.gravity;
+          p.vx *= 0.985;
+          p.alpha -= p.decay;
+
+          if (p.alpha <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+
+          ctx.globalAlpha = p.alpha;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        fwRaf = window.requestAnimationFrame(animateFireworks);
+      }
+
+      function startFireworks() {
+        resizeCanvas();
+        canvas.classList.add('active');
+        if (prefersReducedMotion) {
+          drawReducedMotionHeart();
+          return;
+        }
+        fwActive = true;
+        particles = [];
+        lastBurstAt = 0;
+        burstStep = 0;
+        createHeartBurst(window.innerWidth * 0.5, window.innerHeight * 0.23);
+        fwRaf = window.requestAnimationFrame(animateFireworks);
+      }
+
+      function stopFireworks() {
+        fwActive = false;
+        canvas.classList.remove('active');
+        if (fwRaf) {
+          window.cancelAnimationFrame(fwRaf);
+          fwRaf = null;
+        }
+        particles = [];
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      }
+
+      /* ---------------- REPLAY ---------------- */
+      document.getElementById('replay-btn').addEventListener('click', () => {
+        envelopeOpened = false;
+        envelopeBtn.classList.remove('opened');
+        envHint.textContent = '✨ Lifafa kholne ke liye dil par tap karo';
+
+        caughtCount = 0;
+        gameWon = false;
+        gameScoreEl.textContent = '0 / 10';
+        gameWinOverlay.classList.remove('show');
+
+        isSubmittingAnswer = false;
+        answerSent = false;
+        btnYes.disabled = false;
+        btnDefinitely.disabled = false;
+        choiceStatus.textContent = '';
+        choiceStatus.className = 'choice-status';
+        scene12Next.style.display = 'none';
+
+        goToScene(2);
+      });
+    })();
+  </script>
+</body>
+</html>
